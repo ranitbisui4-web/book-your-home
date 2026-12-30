@@ -188,7 +188,13 @@ export default function StayDetailPage() {
             />
             <div className="space-y-3 p-5">
               <div className="flex flex-wrap items-center gap-2">
-                <TrustBadge level={stay.trustLevel} expiresAt={stay.trustExpiresAt} showExplanation />
+                <TrustBadge
+                  level={stay.trustLevel}
+                  expiresAt={stay.trustExpiresAt}
+                  checkedBy={stay.safetyCheck?.verifierName}
+                  checkedAt={stay.safetyCheck?.checkedAt}
+                  showExplanation
+                />
                 {stay.isBroker && (
                   <Badge tone="accent">Broker · Fee {formatINR(stay.brokerFee)}</Badge>
                 )}

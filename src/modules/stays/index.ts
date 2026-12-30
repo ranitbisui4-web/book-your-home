@@ -55,9 +55,9 @@ export const TRUST_LEVEL_META: Record<
 > = {
   L0: {
     code: "L0",
-    labelEn: "Unverified",
-    labelBn: "অযাচাইকৃত",
-    descriptionEn: "Submitted by owner or broker. Phone and property not checked yet.",
+    labelEn: "Submitted, not verified",
+    labelBn: "জমা হয়েছে, অযাচাইকৃত",
+    descriptionEn: "Submitted by owner or broker. Phone and property have not been checked yet.",
     descriptionBn: "মালিক বা ব্রোকার জমা দিয়েছেন। ফোন ও বাসা এখনো যাচাই হয়নি।",
     rank: 0
   },
@@ -71,18 +71,18 @@ export const TRUST_LEVEL_META: Record<
   },
   L2: {
     code: "L2",
-    labelEn: "Owner checked",
-    labelBn: "মালিক যাচাইকৃত",
+    labelEn: "Owner identity checked",
+    labelBn: "মালিকের পরিচয় যাচাইকৃত",
     descriptionEn: "Owner identity confirmed offline (no Aadhaar copies stored).",
     descriptionBn: "মালিকের পরিচয় অফলাইনে যাচাই করা হয়েছে (আধার কপি সংরক্ষণ করা হয় না)।",
     rank: 2
   },
   L3: {
     code: "L3",
-    labelEn: "Visited & visual check",
+    labelEn: "Property visited, visual check",
     labelBn: "পরিদর্শন ও দৃশ্যমান যাচাই",
     descriptionEn:
-      "Field verifier visited in person. Visual safety check only — not a structural certificate.",
+      "Field verifier visited in person. Visual safety check only — not a structural safety certificate.",
     descriptionBn:
       "ফিল্ড ভেরিফায়ার সরেজমিনে দেখেছেন। এটি শুধু দৃশ্যমান নিরাপত্তা যাচাই — কাঠামোগত সনদ নয়।",
     rank: 3

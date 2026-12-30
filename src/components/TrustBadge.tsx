@@ -6,15 +6,19 @@ import { TRUST_LEVEL_META, type TrustLevel } from "@/modules/stays";
 import { useI18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 
-// Section 4.6 TrustBadge: L0 to L3, current/expired, words as well as colour, explains the check
+// Audit-aligned TrustBadge: L0-L3, shows what was checked, who checked it and when
 export function TrustBadge({
   level,
   expiresAt,
+  checkedBy,
+  checkedAt,
   showExplanation = false,
   className
 }: {
   level: TrustLevel;
   expiresAt?: string | null;
+  checkedBy?: string | null;
+  checkedAt?: string | null;
   showExplanation?: boolean;
   className?: string;
 }) {
@@ -62,7 +66,15 @@ export function TrustBadge({
         </span>
       </span>
       {showExplanation && (
-        <p className="text-xs leading-relaxed text-muted">{description}</p>
+        <p className="text-xs leading-relaxed text-muted">
+          {description}
+          {checkedBy && (
+            <span className="block font-medium text-ink">
+              Checked by {checkedBy}
+              {checkedAt ? ` · ${new Date(checkedAt).toLocaleDateString()}` : ""}
+            </span>
+          )}
+        </p>
       )}
     </div>
   );

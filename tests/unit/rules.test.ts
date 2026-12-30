@@ -16,6 +16,7 @@ import {
   getSuggestedBookPrice
 } from "@/modules/books";
 import { nextStrikeAction } from "@/modules/reports";
+import { checkRateLimit, resetRateLimitsForTest } from "@/lib/security/rate-limit";
 
 describe("CampusNest domain rules & acceptance test cases (Section 9.3)", () => {
   it("TC-03: True monthly cost equals sum of its parts", () => {
@@ -126,5 +127,16 @@ describe("CampusNest domain rules & acceptance test cases (Section 9.3)", () => 
     expect(nextStrikeAction(1).action).toBe("block_7d");
     expect(nextStrikeAction(2).action).toBe("ban");
     expect(nextStrikeAction(0, true).banned).toBe(true);
+  });
+
+  it("Rate limiter enforces max requests inside window", () => {
+    resetRateLimitsForTest();
+    const now = 1_700_000_000_000;
+    expect(checkRateLimit("test:ip", 2, 1000, now).allowed).toBe(true);
+    expect(checkRateLimit("test:ip", 2, 1000, now + 100).allowed).toBe(true);
+    const blocked = checkRateLimit("test:ip", 2, 1000, now + 200);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSec).toBeGreaterThanOrEqual(1);
+    expect(checkRateLimit("test:ip", 2, 1000, now + 1500).allowed).toBe(true);
   });
 });

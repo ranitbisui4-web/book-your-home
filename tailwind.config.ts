@@ -9,18 +9,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        forest: {
+          DEFAULT: "#123D2B",
+          deep: "#0D2D20",
+          soft: "#1A523B"
+        },
         primary: {
-          DEFAULT: "#0F6E5B",
-          hover: "#0B5849",
-          soft: "#E6F3F0"
+          DEFAULT: "#24734B",
+          hover: "#1C5C3C",
+          soft: "#E7F2EC"
         },
         accent: {
-          DEFAULT: "#F2A33A",
-          soft: "#FEF5E7"
+          DEFAULT: "#E8B75B",
+          soft: "#FBF3E2"
         },
-        ink: "#1C2321",
-        muted: "#5B6661",
-        canvas: "#F6F7F5",
+        ink: "#252B28",
+        muted: "#5A6560",
+        canvas: "#F5F7F2",
         surface: "#FFFFFF",
         success: {
           DEFAULT: "#1E7F4F",
@@ -31,10 +36,10 @@ const config: Config = {
           soft: "#FDF4E0"
         },
         danger: {
-          DEFAULT: "#C0392B",
+          DEFAULT: "#B8352A",
           soft: "#FCECEB"
         },
-        border: "#DCE2DF"
+        border: "#DCE2DB"
       },
       fontFamily: {
         sans: [
@@ -47,7 +52,7 @@ const config: Config = {
       },
       borderRadius: {
         control: "8px",
-        card: "12px"
+        card: "14px"
       },
       transitionDuration: {
         DEFAULT: "200ms",

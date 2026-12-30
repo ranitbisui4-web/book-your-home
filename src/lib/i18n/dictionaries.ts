@@ -96,13 +96,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
       legal: "Legal & Rules"
     },
     hero: {
-      title: "Find a checked mess or PG near college — with the true monthly cost.",
+      title: "Find your place near campus.",
       subtitle:
-        "No fake listings. No hidden bills. Manage daily mess meals, order morning market vegetables before 9 pm, and buy or sell original semester books.",
-      searchPlaceholder: "Search area (8B, Sulekha, Selimpur)...",
-      findStays: "Search stays",
+        "Discover verified PGs, messes and student services around your college — with the true monthly cost upfront.",
+      searchPlaceholder: "Search PG, mess or location...",
+      findStays: "Explore stays",
       postStay: "List a stay",
-      trustNote: "Starting in Jadavpur University area, Kolkata · English & Bengali"
+      trustNote: "Your campus. Your space. Your community. · Jadavpur University, Kolkata"
     },
     stays: {
       title: "Checked stays near campus",

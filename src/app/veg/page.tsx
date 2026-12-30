@@ -202,15 +202,41 @@ export default function VegPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             {items.map((item) => {
               const qty = cart[item.id] ?? 0;
+              const emoji = item.name.toLowerCase().includes("potato")
+                ? "🥔"
+                : item.name.toLowerCase().includes("onion")
+                ? "🧅"
+                : item.name.toLowerCase().includes("tomato")
+                ? "🍅"
+                : item.name.toLowerCase().includes("spinach")
+                ? "🥬"
+                : item.name.toLowerCase().includes("brinjal")
+                ? "🍆"
+                : item.name.toLowerCase().includes("cauliflower")
+                ? "🥦"
+                : item.name.toLowerCase().includes("chilli")
+                ? "🌶️"
+                : "🥕";
               return (
                 <Card key={item.id} className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-semibold text-ink">
-                      {locale === "bn" ? item.nameBn : item.name}
-                    </p>
-                    <p className="text-xs text-muted">
-                      <strong className="text-primary">{formatINR(item.pricePerUnit)}</strong> / {item.unit}
-                    </p>
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-primary-soft text-2xl"
+                    >
+                      {emoji}
+                    </span>
+                    <div>
+                      <p className="font-semibold text-ink">
+                        {locale === "bn" ? item.nameBn : item.name}
+                      </p>
+                      <p className="text-xs text-muted">
+                        <strong className="text-primary">{formatINR(item.pricePerUnit)}</strong> / {item.unit} ·{" "}
+                        <span className={item.available ? "text-success" : "text-danger"}>
+                          {item.available ? "In stock" : "Out of stock"}
+                        </span>
+                      </p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
@@ -225,8 +251,9 @@ export default function VegPage() {
                     <button
                       type="button"
                       aria-label={`Increase quantity of ${item.name}`}
+                      disabled={!item.available}
                       onClick={() => updateQty(item.id, 1)}
-                      className="flex h-10 w-10 items-center justify-center rounded-control bg-primary text-white hover:bg-primary-hover"
+                      className="flex h-10 w-10 items-center justify-center rounded-control bg-primary text-white hover:bg-primary-hover disabled:opacity-40"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                     </button>

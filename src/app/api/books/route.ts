@@ -7,6 +7,7 @@ import {
   MAX_ACTIVE_BOOK_LISTINGS_PER_STUDENT
 } from "@/modules/books";
 import { generateId } from "@/lib/utils";
+import { checkRateLimit, getRequestClientKey } from "@/lib/security/rate-limit";
 
 export async function GET(req: Request) {
   const db = getDB();
@@ -35,6 +36,14 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const rl = checkRateLimit(getRequestClientKey(req, "books_create"), 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Too many requests. Try again in ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
+
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Please sign in to list a book." }, { status: 401 });
   if (isUserBlocked(user)) {
@@ -51,9 +60,25 @@ export async function POST(req: Request) {
   }
 
   const db = getDB();
-  const activeCount = db.bookListings.filter(
+  const activeListings = db.bookListings.filter(
     (b) => b.sellerId === user.id && (b.status === "for_sale" || b.status === "free" || b.status === "reserved")
-  ).length;
+  );
+  const activeCount = activeListings.length;
+
+  // Audit check: duplicate listing detection (same seller + ISBN or normalized title)
+  const normTitle = parsed.data.title.trim().toLowerCase();
+  const normIsbn = (parsed.data.isbn ?? "").replace(/[^0-9X]/gi, "");
+  const duplicateBook = activeListings.find(
+    (b) =>
+      (normIsbn && b.isbn.replace(/[^0-9X]/gi, "") === normIsbn) ||
+      b.title.trim().toLowerCase() === normTitle
+  );
+  if (duplicateBook) {
+    return NextResponse.json(
+      { error: `Duplicate listing detected: you already have an active listing for "${duplicateBook.title}".` },
+      { status: 409 }
+    );
+  }
 
   if (activeCount >= MAX_ACTIVE_BOOK_LISTINGS_PER_STUDENT) {
     return NextResponse.json(
