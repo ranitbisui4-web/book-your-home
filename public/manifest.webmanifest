@@ -1,0 +1,17 @@
+{
+  "name": "CampusNest",
+  "short_name": "CampusNest",
+  "description": "Checked messes & PGs, mess meal accounts, morning market vegetables, and old-book exchange near college.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F7F5",
+  "theme_color": "#0F6E5B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
