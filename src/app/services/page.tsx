@@ -9,10 +9,10 @@ import {
   BookOpen,
   KeyRound,
   Truck,
+  ShieldCheck,
   Shield,
   Scale
 } from "lucide-react";
-import { Card } from "@/components/ui/primitives";
 
 export default function ServicesHubPage() {
   const studentServices = [
@@ -27,7 +27,7 @@ export default function ServicesHubPage() {
   const partnerServices = [
     { href: "/owner", title: "Owner Portal", desc: "Listings, vacancy & bed holds", icon: KeyRound },
     { href: "/partner", title: "Delivery Partner", desc: "Combined shopping & bag list", icon: Truck },
-    { href: "/verifier", title: "Field Verifier", desc: "In-person visual safety checks", icon: Shield },
+    { href: "/verifier", title: "Field Verifier", desc: "In-person visual safety checks", icon: ShieldCheck },
     { href: "/admin", title: "Admin Console", desc: "Approvals, reports & audit logs", icon: Shield },
     { href: "/legal", title: "Legal & Rules", desc: "DPDP, FSSAI, grievance officer", icon: Scale }
   ];
@@ -35,45 +35,51 @@ export default function ServicesHubPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-ink">All CampusNest Services</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          All CampusNest services
+        </h1>
         <p className="mt-1 text-sm text-muted">
-          Quickly jump between student living tools and partner/admin portals.
+          Practical tools for student living, plus separate partner and admin portals.
         </p>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-muted">Student Services</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Student Services
+        </h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {studentServices.map((s) => (
-            <Link key={s.href} href={s.href} className="group block">
-              <Card className="flex h-full items-start gap-3.5 transition group-hover:border-primary/45 group-hover:shadow-md">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-primary-soft text-forest group-hover:bg-forest group-hover:text-white">
-                  <s.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-base font-bold text-ink group-hover:text-primary">{s.title}</h3>
-                  <p className="text-xs text-muted">{s.desc}</p>
-                </div>
-              </Card>
+            <Link
+              key={s.href}
+              href={s.href}
+              className="group flex items-start gap-3.5 rounded-card border border-border bg-canvas p-4 transition hover:border-primary/40 hover:bg-surface"
+            >
+              <s.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-ink group-hover:text-primary">{s.title}</h3>
+                <p className="mt-0.5 text-xs text-muted">{s.desc}</p>
+              </div>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-muted">Partner & Admin Portals</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="space-y-3 border-t border-border pt-6">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Partner & Admin Portals
+        </h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {partnerServices.map((s) => (
-            <Link key={s.href} href={s.href} className="group block">
-              <Card className="flex h-full items-start gap-3.5 transition group-hover:border-primary/45">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-accent-soft text-warning">
-                  <s.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-bold text-ink group-hover:text-primary">{s.title}</h3>
-                  <p className="text-xs text-muted">{s.desc}</p>
-                </div>
-              </Card>
+            <Link
+              key={s.href}
+              href={s.href}
+              className="group flex items-start gap-3.5 rounded-card border border-border bg-surface p-4 transition hover:border-primary/40"
+            >
+              <s.icon className="mt-0.5 h-5 w-5 shrink-0 text-ink group-hover:text-primary" aria-hidden="true" />
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-ink group-hover:text-primary">{s.title}</h3>
+                <p className="mt-0.5 text-xs text-muted">{s.desc}</p>
+              </div>
             </Link>
           ))}
         </div>

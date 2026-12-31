@@ -56,6 +56,42 @@ export function getPublicStaysData(): {
   };
 }
 
+export function getStayDetailData(id: string) {
+  const db = getDB();
+  const stay = db.stays.find((s) => s.id === id);
+  if (!stay) return null;
+
+  const status = evaluateVacancyStatus(stay.status, stay.lastVacancyConfirmedAt);
+  const costBreakdown = calculateTrueMonthlyCost({
+    rentMonthly: stay.rentMonthly,
+    electricityMonthly: stay.electricityMonthly,
+    waterWifiMonthly: stay.waterWifiMonthly,
+    mealEstimateMonthly: stay.mealEstimateMonthly,
+    maintenanceMonthly: stay.maintenanceMonthly,
+    commuteMonthly: stay.commuteMonthly,
+    deposit: stay.deposit,
+    brokerFee: stay.brokerFee
+  });
+  const safetyCheck = db.safetyChecks.find((c) => c.listingId === stay.id) ?? null;
+  const reviews = db.reviews
+    .filter((r) => r.targetType === "stay" && r.targetId === stay.id)
+    .map((r) => ({ id: r.id, reviewerName: r.reviewerName, rating: r.rating, comment: r.comment }));
+  const heldBedIds = db.stayRequests
+    .filter((r) => r.listingId === stay.id && r.status === "held")
+    .map((h) => h.bedId);
+
+  return {
+    stay: {
+      ...stay,
+      status,
+      costBreakdown,
+      safetyCheck
+    },
+    reviews,
+    heldBedIds
+  };
+}
+
 export function getDashboardSnapshot(userId: string | null) {
   const db = getDB();
   const group = db.messGroups[0]!;

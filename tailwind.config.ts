@@ -10,49 +10,50 @@ const config: Config = {
     extend: {
       colors: {
         forest: {
-          DEFAULT: "#123D2B",
-          deep: "#0D2D20",
-          soft: "#1A523B"
+          DEFAULT: "#126344",
+          deep: "#0B402C",
+          soft: "#187350"
         },
         primary: {
-          DEFAULT: "#24734B",
-          hover: "#1C5C3C",
-          soft: "#E7F2EC"
+          DEFAULT: "#126344",
+          hover: "#0B402C",
+          soft: "#EDF4F0"
         },
         accent: {
-          DEFAULT: "#E8B75B",
-          soft: "#FBF3E2"
+          DEFAULT: "#126344",
+          soft: "#F2F6F3"
         },
-        ink: "#252B28",
-        muted: "#5A6560",
-        canvas: "#F5F7F2",
-        surface: "#FFFFFF",
+        ink: "#111817",
+        muted: "#525D58",
+        canvas: "#FFFFFF",
+        surface: "#F5F7F5",
         success: {
-          DEFAULT: "#1E7F4F",
-          soft: "#E8F5EE"
+          DEFAULT: "#126344",
+          soft: "#EAF3EE"
         },
         warning: {
-          DEFAULT: "#8A5A00",
-          soft: "#FDF4E0"
+          DEFAULT: "#7A4F01",
+          soft: "#FBF5E8"
         },
         danger: {
-          DEFAULT: "#B8352A",
-          soft: "#FCECEB"
+          DEFAULT: "#B33025",
+          soft: "#FCEFED"
         },
-        border: "#DCE2DB"
+        border: "#E4E9E5"
       },
       fontFamily: {
         sans: [
-          "Noto Sans",
+          "Inter",
           "Noto Sans Bengali",
           "system-ui",
           "-apple-system",
+          "BlinkMacSystemFont",
           "sans-serif"
         ]
       },
       borderRadius: {
         control: "8px",
-        card: "14px"
+        card: "12px"
       },
       transitionDuration: {
         DEFAULT: "200ms",

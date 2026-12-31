@@ -5,7 +5,6 @@ import type { CostBreakdown } from "@/modules/stays";
 import { formatINR, cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
 
-// Section 4.6 CostBox: summary & breakdown variants, table layout with labelled total
 export function CostBox({
   cost,
   variant = "summary",
@@ -21,26 +20,13 @@ export function CostBox({
 
   if (variant === "summary") {
     return (
-      <div className={cn("rounded-control bg-primary-soft px-3 py-2", className)}>
+      <div className={cn("rounded-control bg-surface px-3 py-2", className)}>
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-xs font-medium text-muted">{t.stays.trueMonthlyCost}</span>
-          <span className="text-lg font-bold text-primary">
+          <span className="text-base font-bold tabular-nums text-primary">
             {formatINR(cost.totalMonthly)}
             <span className="text-xs font-normal text-muted">{t.common.monthly}</span>
           </span>
-        </div>
-        <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
-          <span>
-            {locale === "bn" ? "ভাড়া" : "Rent"} {formatINR(cost.rentMonthly)}
-          </span>
-          <span>
-            {t.common.deposit} {formatINR(cost.deposit)}
-          </span>
-          {isBroker && cost.brokerFee > 0 && (
-            <span className="font-semibold text-warning">
-              {t.common.brokerFee} {formatINR(cost.brokerFee)}
-            </span>
-          )}
         </div>
       </div>
     );
@@ -56,22 +42,22 @@ export function CostBox({
   ];
 
   return (
-    <div className={cn("overflow-hidden rounded-card border border-border bg-surface", className)}>
-      <div className="border-b border-border bg-canvas px-4 py-2.5">
+    <div className={cn("overflow-hidden rounded-card border border-border bg-canvas", className)}>
+      <div className="border-b border-border bg-surface px-4 py-3">
         <h3 className="text-sm font-semibold text-ink">{t.stays.trueMonthlyCost}</h3>
       </div>
       <table className="w-full text-sm">
-        <tbody className="divide-y divide-border/70">
+        <tbody className="divide-y divide-border">
           {rows.map((row) => (
             <tr key={row.label}>
-              <td className="px-4 py-2 text-muted">{row.label}</td>
-              <td className="px-4 py-2 text-right font-medium tabular-nums text-ink">
+              <td className="px-4 py-2.5 text-muted">{row.label}</td>
+              <td className="px-4 py-2.5 text-right font-medium tabular-nums text-ink">
                 {formatINR(row.value)}
               </td>
             </tr>
           ))}
         </tbody>
-        <tfoot className="border-t-2 border-border bg-primary-soft/60">
+        <tfoot className="border-t border-border bg-surface">
           <tr>
             <th scope="row" className="px-4 py-3 text-left font-semibold text-ink">
               {locale === "bn" ? "মোট মাসিক খরচ" : "Total true monthly cost"}
@@ -80,13 +66,13 @@ export function CostBox({
               {formatINR(cost.totalMonthly)}
             </td>
           </tr>
-          <tr className="border-t border-border bg-surface">
-            <td className="px-4 py-2 text-xs text-muted">
+          <tr className="border-t border-border bg-canvas">
+            <td className="px-4 py-2.5 text-xs text-muted">
               {locale === "bn"
                 ? `প্রথম মাসে প্রয়োজন (অগ্রিম + ভাড়া${isBroker ? " + ব্রোকার ফি" : ""})`
-                : `One-time move-in (deposit + 1st month${isBroker ? " + broker fee" : ""})`}
+                : `Move-in upfront (deposit + 1st month${isBroker ? " + broker fee" : ""})`}
             </td>
-            <td className="px-4 py-2 text-right text-sm font-semibold tabular-nums text-ink">
+            <td className="px-4 py-2.5 text-right text-sm font-semibold tabular-nums text-ink">
               {formatINR(cost.moveInTotal)}
             </td>
           </tr>

@@ -9,9 +9,10 @@ import { formatINR } from "@/lib/utils";
 interface MapProps {
   stays: Array<ListingCardData & { lat: number; lng: number }>;
   college: { name: string; lat: number; lng: number };
+  className?: string;
 }
 
-export function StaysMap({ stays, college }: MapProps) {
+export function StaysMap({ stays, college, className }: MapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mapFailed, setMapFailed] = useState(false);
   const [activeStayId, setActiveStayId] = useState<string | null>(stays[0]?.id ?? null);
@@ -40,7 +41,6 @@ export function StaysMap({ stays, college }: MapProps) {
           setMapFailed(true);
         });
 
-        // College marker
         const collegeEl = document.createElement("div");
         collegeEl.className = "campusnest-pin campusnest-pin-college";
         collegeEl.textContent = "JU";
@@ -48,6 +48,9 @@ export function StaysMap({ stays, college }: MapProps) {
           .setLngLat([college.lng, college.lat])
           .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML(`<strong>${college.name}</strong>`))
           .addTo(mapInstance);
+
+        const bounds = new maplibregl.LngLatBounds();
+        bounds.extend([college.lng, college.lat]);
 
         for (const stay of stays) {
           const el = document.createElement("button");
@@ -58,6 +61,11 @@ export function StaysMap({ stays, college }: MapProps) {
           new maplibregl.Marker({ element: el })
             .setLngLat([stay.lng, stay.lat])
             .addTo(mapInstance);
+          bounds.extend([stay.lng, stay.lat]);
+        }
+
+        if (stays.length > 0) {
+          mapInstance.fitBounds(bounds, { padding: 56, maxZoom: 14.5, duration: 0 });
         }
       } catch {
         setMapFailed(true);
@@ -73,14 +81,14 @@ export function StaysMap({ stays, college }: MapProps) {
   const activeStay = stays.find((s) => s.id === activeStayId) ?? stays[0] ?? null;
 
   return (
-    <div className="overflow-hidden rounded-card border border-border bg-surface">
+    <div className={`overflow-hidden rounded-card border border-border bg-canvas ${className ?? ""}`}>
       {!mapFailed ? (
-        <div ref={containerRef} className="h-[380px] w-full bg-canvas" />
+        <div ref={containerRef} className="h-[360px] w-full bg-surface lg:h-[460px]" />
       ) : (
-        <div className="relative h-[380px] w-full overflow-hidden bg-gradient-to-br from-[#e7f0ec] via-[#f1f4f0] to-[#e6ede9] p-4">
-          <div className="absolute inset-4 rounded-card border border-dashed border-primary/25" />
+        <div className="relative h-[360px] w-full overflow-hidden bg-surface p-4 lg:h-[460px]">
+          <div className="absolute inset-4 rounded-card border border-dashed border-border" />
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-bold text-ink shadow">
+            <span className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">
               <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
               {college.name}
             </span>
@@ -88,8 +96,8 @@ export function StaysMap({ stays, college }: MapProps) {
           {stays.map((stay) => {
             const dx = (stay.lng - college.lng) * 2800;
             const dy = (college.lat - stay.lat) * 2800;
-            const left = Math.min(88, Math.max(12, 50 + dx));
-            const top = Math.min(85, Math.max(15, 50 + dy));
+            const left = Math.min(86, Math.max(14, 50 + dx));
+            const top = Math.min(84, Math.max(16, 50 + dy));
             return (
               <button
                 key={stay.id}
@@ -102,27 +110,27 @@ export function StaysMap({ stays, college }: MapProps) {
               </button>
             );
           })}
-          <p className="absolute bottom-3 left-3 rounded-control bg-surface/90 px-2.5 py-1 text-[11px] text-muted">
+          <p className="absolute bottom-3 left-3 rounded-control border border-border bg-canvas px-2.5 py-1 text-[11px] text-muted">
             Interactive campus distance map (offline tile fallback)
           </p>
         </div>
       )}
 
       {activeStay && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface p-4">
-          <div>
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-              <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-              {activeStay.title}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-canvas p-4">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">
+              <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span className="truncate">{activeStay.title}</span>
             </p>
             <p className="text-xs text-muted">
-              {activeStay.distanceKm} km from campus · {activeStay.trustLevel} · True cost{" "}
+              {activeStay.distanceKm} km from campus · {activeStay.trustLevel} ·{" "}
               <strong className="text-primary">{formatINR(activeStay.costBreakdown.totalMonthly)}/mo</strong>
             </p>
           </div>
           <Link
             href={`/stays/${activeStay.id}`}
-            className="inline-flex min-h-[40px] items-center rounded-control bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover"
+            className="inline-flex min-h-[40px] shrink-0 items-center rounded-control bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover"
           >
             View stay
           </Link>

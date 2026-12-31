@@ -2,23 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --brand: #126344;
+  --brand-dark: #0b402c;
+  --text: #111817;
+  --muted: #525d58;
+  --background: #ffffff;
+  --surface: #f5f7f5;
+  --border: #e4e9e5;
+  --page-padding: clamp(16px, 4vw, 56px);
+  --content-width: 1440px;
+}
+
 @layer base {
+  * {
+    box-sizing: border-box;
+  }
+
   html {
-    background-color: #f5f7f2;
-    color: #252b28;
+    scroll-behavior: smooth;
+    background-color: var(--background);
+    color: var(--text);
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   body {
+    margin: 0;
+    color: var(--text);
+    background-color: var(--background);
     font-feature-settings: "kern" 1, "liga" 1;
-    background-color: #f5f7f2;
-    color: #252b28;
+    overflow-x: clip;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
   }
 
   :focus-visible {
-    outline: 2px solid #24734b;
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
+}
+
+.cn-container {
+  width: min(calc(100% - 2 * var(--page-padding)), var(--content-width));
+  margin-inline: auto;
+}
+
+/* Fluid CSS grid matching PDF Section 5 breakpoints */
+.stay-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 1023px) {
+  .stay-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 767px) {
+  .stay-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* MapLibre marker styling */
@@ -29,21 +84,21 @@
   border-radius: 9999px;
   padding: 5px 10px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
-  background-color: #123d2b;
+  background-color: var(--brand);
   border: 2px solid #ffffff;
-  box-shadow: 0 2px 10px rgba(18, 61, 43, 0.25);
+  box-shadow: 0 2px 8px rgba(17, 24, 23, 0.22);
   cursor: pointer;
-  transition: transform 150ms ease;
+  transition: transform 150ms ease, background-color 150ms ease;
 }
 
 .campusnest-pin:hover {
-  transform: scale(1.08);
-  background-color: #24734b;
+  transform: scale(1.06);
+  background-color: var(--brand-dark);
 }
 
 .campusnest-pin-college {
-  background-color: #e8b75b;
-  color: #252b28;
+  background-color: var(--text);
+  color: #ffffff;
 }

@@ -96,13 +96,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
       legal: "Legal & Rules"
     },
     hero: {
-      title: "Find your place near campus.",
+      title: "Find your place. Make it yours.",
       subtitle:
-        "Discover verified PGs, messes and student services around your college — with the true monthly cost upfront.",
-      searchPlaceholder: "Search PG, mess or location...",
-      findStays: "Explore stays",
+        "Better student living starts near your campus — verified PGs and messes with the true monthly cost upfront.",
+      searchPlaceholder: "Search PG, mess or area...",
+      findStays: "Search stays",
       postStay: "List a stay",
-      trustNote: "Your campus. Your space. Your community. · Jadavpur University, Kolkata"
+      trustNote: "Jadavpur University, Kolkata · English & Bengali"
     },
     stays: {
       title: "Checked stays near campus",
@@ -172,13 +172,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
       legal: "নিয়ম ও আইন"
     },
     hero: {
-      title: "কলেজের কাছে যাচাইকৃত মেস বা পিজি খুঁজুন — আসল মাসিক খরচসহ।",
+      title: "আপনার বাসা খুঁজুন। নিজের মতো সাজান।",
       subtitle:
-        "কোনো ভুয়া বিজ্ঞাপন নয়, কোনো লুকানো খরচ নয়। প্রতিদিনের মিল হিসাব রাখুন, রাত ৯টার আগে সকালের সবজি অর্ডার করুন এবং সেমিস্টারের আসল বই কেনাবেচা করুন।",
-      searchPlaceholder: "এলাকা খুঁজুন (৮বি, সুলেখা, সেলিমপুর)...",
+        "ক্যাম্পাসের কাছে ভালো শিক্ষার্থী জীবন শুরু হোক — যাচাইকৃত পিজি ও মেস, আসল মাসিক খরচসহ।",
+      searchPlaceholder: "পিজি, মেস বা এলাকা খুঁজুন...",
       findStays: "বাসা খুঁজুন",
       postStay: "বাসা যোগ করুন",
-      trustNote: "যাদবপুর বিশ্ববিদ্যালয় এলাকায় শুরু · বাংলা ও ইংরেজি"
+      trustNote: "যাদবপুর বিশ্ববিদ্যালয়, কলকাতা · বাংলা ও ইংরেজি"
     },
     stays: {
       title: "ক্যাম্পাসের কাছে যাচাইকৃত বাসা",

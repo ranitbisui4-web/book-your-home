@@ -1,7 +1,18 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ShoppingBasket, Plus, Minus, Repeat, KeyRound, AlertTriangle, Trash2 } from "lucide-react";
+import {
+  ShoppingBasket,
+  Plus,
+  Minus,
+  Repeat,
+  KeyRound,
+  AlertTriangle,
+  Trash2,
+  Leaf,
+  Sprout,
+  Package
+} from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { useAuth } from "@/lib/auth/context";
 import { OrderStatus } from "@/components/OrderStatus";
@@ -161,7 +172,7 @@ export default function VegPage() {
         </div>
       </div>
 
-      <div className="rounded-card border border-warning/30 bg-accent-soft px-4 py-3 text-xs font-medium text-warning">
+      <div className="rounded-card border border-border bg-surface px-4 py-3 text-xs font-medium text-ink">
         {t.veg.cutoffNote} · FSSAI central licence required before taking live public orders.
       </div>
 
@@ -199,51 +210,44 @@ export default function VegPage() {
             )}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {items.map((item) => {
               const qty = cart[item.id] ?? 0;
-              const emoji = item.name.toLowerCase().includes("potato")
-                ? "🥔"
-                : item.name.toLowerCase().includes("onion")
-                ? "🧅"
-                : item.name.toLowerCase().includes("tomato")
-                ? "🍅"
-                : item.name.toLowerCase().includes("spinach")
-                ? "🥬"
-                : item.name.toLowerCase().includes("brinjal")
-                ? "🍆"
-                : item.name.toLowerCase().includes("cauliflower")
-                ? "🥦"
-                : item.name.toLowerCase().includes("chilli")
-                ? "🌶️"
-                : "🥕";
+              const CatIcon =
+                item.name.toLowerCase().includes("spinach") ||
+                item.name.toLowerCase().includes("chilli")
+                  ? Leaf
+                  : item.name.toLowerCase().includes("potato") ||
+                    item.name.toLowerCase().includes("onion")
+                  ? Package
+                  : Sprout;
               return (
                 <Card key={item.id} className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-primary-soft text-2xl"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-border bg-surface text-primary"
                     >
-                      {emoji}
+                      <CatIcon className="h-5 w-5" />
                     </span>
-                    <div>
-                      <p className="font-semibold text-ink">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-ink">
                         {locale === "bn" ? item.nameBn : item.name}
                       </p>
                       <p className="text-xs text-muted">
-                        <strong className="text-primary">{formatINR(item.pricePerUnit)}</strong> / {item.unit} ·{" "}
-                        <span className={item.available ? "text-success" : "text-danger"}>
+                        <strong className="tabular-nums text-primary">{formatINR(item.pricePerUnit)}</strong> / {item.unit} ·{" "}
+                        <span className={item.available ? "text-primary" : "text-danger"}>
                           {item.available ? "In stock" : "Out of stock"}
                         </span>
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       aria-label={`Decrease quantity of ${item.name}`}
                       onClick={() => updateQty(item.id, -1)}
-                      className="flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas hover:bg-border/40"
+                      className="flex h-10 w-10 items-center justify-center rounded-control border border-border bg-canvas hover:bg-surface"
                     >
                       <Minus className="h-4 w-4" aria-hidden="true" />
                     </button>

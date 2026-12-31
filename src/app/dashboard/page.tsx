@@ -27,31 +27,29 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-[18px] bg-forest p-6 text-white">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-            Unified Student Dashboard
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            Student dashboard
           </p>
-          <h1 className="text-2xl font-bold sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             {user ? `Welcome back, ${user.fullName.split(" ")[0]}` : "Your CampusNest overview"}
           </h1>
-          <p className="text-sm text-white/80">
-            Accommodation, rent due date, mess dues, vegetable orders, books, and alerts in one place.
+          <p className="text-sm text-muted">
+            Accommodation, rent due date, mess dues, vegetable orders, books and alerts.
           </p>
         </div>
         {!user && (
           <Link href="/account">
-            <Button variant="accent" size="sm">
-              Sign in / switch role
-            </Button>
+            <Button size="sm">Sign in / switch role</Button>
           </Link>
         )}
       </div>
 
-      {/* Top KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* KPI Row */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="space-y-2">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Building2 className="h-4 w-4 text-primary" aria-hidden="true" />
             Current accommodation
           </p>
@@ -62,7 +60,7 @@ export default async function DashboardPage() {
         </Card>
 
         <Card className="space-y-2">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Receipt className="h-4 w-4 text-primary" aria-hidden="true" />
             Next rent due
           </p>
@@ -75,11 +73,11 @@ export default async function DashboardPage() {
         </Card>
 
         <Card className="space-y-2 border-primary/25 bg-primary-soft/60">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
             <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
             Monthly mess dues ({snap.mess.monthKey})
           </p>
-          <p className="text-2xl font-bold tabular-nums text-forest">
+          <p className="text-2xl font-bold tabular-nums text-primary">
             {formatINR(snap.mess.myDues)}
           </p>
           <p className="text-xs text-muted">
@@ -88,8 +86,8 @@ export default async function DashboardPage() {
         </Card>
 
         <Card className="space-y-2">
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-            <AlertCircle className="h-4 w-4 text-warning" aria-hidden="true" />
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
+            <AlertCircle className="h-4 w-4 text-primary" aria-hidden="true" />
             Open items
           </p>
           <p className="text-base font-bold text-ink">
@@ -103,10 +101,9 @@ export default async function DashboardPage() {
 
       {/* Main Two-Column Feed */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Pending Vegetable Orders */}
         <Card className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
               <ShoppingBasket className="h-4 w-4 text-primary" aria-hidden="true" />
               Pending vegetable orders
             </h2>
@@ -115,13 +112,15 @@ export default async function DashboardPage() {
             </Link>
           </div>
           {snap.vegOrders.length === 0 ? (
-            <p className="text-sm text-muted">No vegetable orders yet. Order before 9 pm for 7–9 am delivery.</p>
+            <p className="text-sm text-muted">
+              No vegetable orders yet. Order before 9 pm for 7–9 am delivery.
+            </p>
           ) : (
             <div className="space-y-2.5">
               {snap.vegOrders.map((o) => (
                 <div
                   key={o.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border bg-canvas p-3"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border bg-surface p-3"
                 >
                   <div className="space-y-1">
                     <OrderStatus status={o.status as VegOrderStatus} />
@@ -129,7 +128,7 @@ export default async function DashboardPage() {
                       For {o.runDate} · <strong className="text-ink">{formatINR(o.total)}</strong>
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-control bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-control bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
                     <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                     Code {o.deliveryCode}
                   </span>
@@ -139,10 +138,9 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        {/* Book Enquiries & Listings */}
         <Card className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
               <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
               Book enquiries & reservations
             </h2>
@@ -158,7 +156,7 @@ export default async function DashboardPage() {
                 <Link
                   key={b.id}
                   href={`/books/${b.id}`}
-                  className="flex items-center justify-between gap-3 rounded-control border border-border bg-canvas p-3 transition hover:border-primary/40"
+                  className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface p-3 transition hover:border-primary/40"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-ink">{b.title}</p>
@@ -177,10 +175,9 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
-      {/* Recent Notifications & Quick Actions */}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="space-y-3 lg:col-span-2">
-          <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
             <Bell className="h-4 w-4 text-primary" aria-hidden="true" />
             Recent notifications & activity
           </h2>
@@ -188,7 +185,7 @@ export default async function DashboardPage() {
             {snap.notifications.map((n) => (
               <div key={n.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <span className="text-ink">
-                  <strong className="font-semibold">{n.action.replace(/_/g, " ")}</strong>{" "}
+                  <strong className="font-medium">{n.action.replace(/_/g, " ")}</strong>{" "}
                   <span className="text-xs text-muted">by {n.actorName}</span>
                 </span>
                 <span className="text-xs text-muted">
@@ -200,7 +197,7 @@ export default async function DashboardPage() {
         </Card>
 
         <Card className="space-y-2.5">
-          <h2 className="text-base font-bold text-ink">Quick actions</h2>
+          <h2 className="text-base font-semibold text-ink">Quick actions</h2>
           {[
             { href: "/stays", label: "Explore checked stays" },
             { href: "/mystay", label: "Log rent receipt / complaint" },
@@ -211,10 +208,10 @@ export default async function DashboardPage() {
             <Link
               key={a.href}
               href={a.href}
-              className="flex min-h-[42px] items-center justify-between rounded-control border border-border bg-canvas px-3 text-sm font-medium text-ink transition hover:border-primary/40 hover:text-primary"
+              className="flex min-h-[44px] items-center justify-between rounded-control border border-border bg-surface px-3 text-sm font-medium text-ink transition hover:border-primary/40 hover:text-primary"
             >
               <span>{a.label}</span>
-              <ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             </Link>
           ))}
         </Card>

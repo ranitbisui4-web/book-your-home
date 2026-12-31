@@ -6,7 +6,6 @@ import type { VegOrderStatus } from "@/modules/veg";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
 
-// Section 4.6 OrderStatus: icon + word; changes announced via aria-live
 export function OrderStatus({ status, className }: { status: VegOrderStatus; className?: string }) {
   const { locale } = useI18n();
 
@@ -17,37 +16,37 @@ export function OrderStatus({ status, className }: { status: VegOrderStatus; cla
     placed: {
       labelEn: "Placed",
       labelBn: "অর্ডার হয়েছে",
-      cls: "bg-primary-soft text-primary border-primary/25",
+      cls: "bg-primary-soft text-primary border-primary/20",
       icon: <Clock className="h-3.5 w-3.5" aria-hidden="true" />
     },
     locked: {
       labelEn: "Locked (9 pm)",
       labelBn: "লক হয়েছে (রাত ৯টা)",
-      cls: "bg-accent-soft text-warning border-warning/30",
+      cls: "bg-surface text-ink border-border",
       icon: <Lock className="h-3.5 w-3.5" aria-hidden="true" />
     },
     on_the_way: {
       labelEn: "On the way",
       labelBn: "রাস্তায় আছে",
-      cls: "bg-accent text-ink border-accent",
+      cls: "bg-ink text-white border-ink",
       icon: <Truck className="h-3.5 w-3.5" aria-hidden="true" />
     },
     delivered: {
       labelEn: "Delivered",
       labelBn: "ডেলিভারি সম্পন্ন",
-      cls: "bg-success-soft text-success border-success/30",
+      cls: "bg-success-soft text-success border-success/20",
       icon: <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
     },
     problem: {
       labelEn: "Problem reported",
       labelBn: "সমস্যা জানানো হয়েছে",
-      cls: "bg-danger-soft text-danger border-danger/30",
+      cls: "bg-danger-soft text-danger border-danger/25",
       icon: <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
     },
     cancelled: {
       labelEn: "Cancelled",
       labelBn: "বাতিল",
-      cls: "bg-canvas text-muted border-border",
+      cls: "bg-surface text-muted border-border",
       icon: <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
     }
   };
@@ -58,7 +57,7 @@ export function OrderStatus({ status, className }: { status: VegOrderStatus; cla
       role="status"
       aria-live="polite"
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-control border px-2 py-0.5 text-xs font-medium",
         m.cls,
         className
       )}

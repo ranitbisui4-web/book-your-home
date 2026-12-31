@@ -59,11 +59,12 @@ function CompareContent() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/stays" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+          <Link href="/stays" className="inline-flex min-h-[38px] items-center gap-1 text-sm font-medium text-primary hover:underline">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to stays
           </Link>
-          <h1 className="mt-1 text-2xl font-bold text-ink">Compare stays (true monthly cost)</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">Compare stays</h1>
+          <p className="text-sm text-muted">Side-by-side true monthly cost breakdown.</p>
         </div>
         <Button variant="secondary" onClick={() => void createShareLink()}>
           <Share2 className="h-4 w-4" aria-hidden="true" />
@@ -72,17 +73,72 @@ function CompareContent() {
       </div>
 
       {shareUrl && (
-        <div className="rounded-card border border-success/40 bg-success-soft p-3 text-sm text-success">
+        <div className="rounded-card border border-primary/25 bg-primary-soft p-3 text-sm text-primary">
           Share this read-only link with parents:{" "}
-          <Link href={shareUrl} className="font-semibold underline">
+          <Link href={shareUrl} className="break-all font-semibold underline">
             {shareUrl}
           </Link>
         </div>
       )}
 
-      <Card className="overflow-x-auto p-0">
+      {/* Mobile Summary Cards */}
+      <div className="grid gap-4 md:hidden">
+        {stays.map((s) => (
+          <Card key={s.id} className="space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <Link href={`/stays/${s.id}`} className="text-base font-bold text-primary hover:underline">
+                {s.title}
+              </Link>
+              <TrustBadge level={s.trustLevel} />
+            </div>
+            <dl className="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <dt className="text-muted">Distance</dt>
+                <dd className="font-semibold text-ink">{s.distanceKm} km</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Base rent</dt>
+                <dd className="font-semibold tabular-nums text-ink">{formatINR(s.costBreakdown.rentMonthly)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Utilities & meals</dt>
+                <dd className="font-semibold tabular-nums text-ink">
+                  {formatINR(
+                    s.costBreakdown.electricityMonthly +
+                      s.costBreakdown.waterWifiMonthly +
+                      s.costBreakdown.mealEstimateMonthly
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted">Commute</dt>
+                <dd className="font-semibold tabular-nums text-ink">{formatINR(s.costBreakdown.commuteMonthly)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Deposit</dt>
+                <dd className="font-semibold tabular-nums text-ink">{formatINR(s.costBreakdown.deposit)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Broker fee</dt>
+                <dd className="font-semibold text-ink">
+                  {s.isBroker ? formatINR(s.costBreakdown.brokerFee) : "None"}
+                </dd>
+              </div>
+            </dl>
+            <div className="flex items-baseline justify-between border-t border-border pt-2.5">
+              <span className="text-xs font-medium text-muted">True monthly cost</span>
+              <span className="text-lg font-bold tabular-nums text-primary">
+                {formatINR(s.costBreakdown.totalMonthly)}
+              </span>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      {/* Desktop Comparison Table */}
+      <Card className="hidden overflow-x-auto p-0 md:block">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="border-b border-border bg-canvas">
+          <thead className="border-b border-border bg-surface">
             <tr>
               <th className="p-4 text-left font-semibold text-muted">Factor</th>
               {stays.map((s) => (
@@ -131,7 +187,7 @@ function CompareContent() {
                 <td key={s.id} className="p-4 tabular-nums">{formatINR(s.costBreakdown.commuteMonthly)}</td>
               ))}
             </tr>
-            <tr className="bg-primary-soft/60 font-bold">
+            <tr className="bg-primary-soft font-bold">
               <td className="p-4 text-ink">True monthly cost</td>
               {stays.map((s) => (
                 <td key={s.id} className="p-4 text-lg tabular-nums text-primary">

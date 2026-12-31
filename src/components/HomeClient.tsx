@@ -5,19 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Search,
-  MapPin,
   Home,
   UtensilsCrossed,
   ShoppingBasket,
   BookOpen,
-  ArrowRight,
-  LayoutDashboard
+  ArrowRight
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
-import { Button, Card, Input } from "@/components/ui/primitives";
+import { Button, Input, Select, FormField } from "@/components/ui/primitives";
 import { ListingCard, type ListingCardData } from "@/components/ListingCard";
 import { SponsorBanner, type SponsorItem } from "@/components/SponsorBanner";
 import { TrustBadge } from "@/components/TrustBadge";
+import { SafeImage } from "@/components/SafeImage";
 
 interface HomeClientProps {
   initialStays: ListingCardData[];
@@ -28,175 +27,228 @@ interface HomeClientProps {
 export function HomeClient({ initialStays, areas, sponsors }: HomeClientProps) {
   const { t, locale } = useI18n();
   const router = useRouter();
-  const [query, setQuery] = useState("");
+  const [areaId, setAreaId] = useState("");
+  const [propertyType, setPropertyType] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(`/stays${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`);
+    const params = new URLSearchParams();
+    if (areaId) params.set("areaId", areaId);
+    if (propertyType) params.set("type", propertyType);
+    if (maxPrice) params.set("maxPrice", maxPrice);
+    const qs = params.toString();
+    router.push(`/stays${qs ? `?${qs}` : ""}`);
   };
 
-  // Audit recommendation: 4 clear student service shortcuts
   const services = [
     {
       href: "/stays",
       icon: Home,
       title: locale === "bn" ? "পিজি ও মেস" : "PG & Mess",
-      desc: locale === "bn" ? "আপনার পরের বাসা খুঁজুন" : "Find your next home"
+      desc: locale === "bn" ? "যাচাইকৃত বাসা ও আসল খরচ" : "Checked stays with true monthly cost"
     },
     {
       href: "/mess",
       icon: UtensilsCrossed,
       title: locale === "bn" ? "মেস ম্যানেজার" : "Mess Manager",
-      desc: locale === "bn" ? "মিল ও বাজার খরচ" : "Meals and expenses"
+      desc: locale === "bn" ? "দৈনিক মিল ও বাজার হিসাব" : "Daily meal count and split bills"
     },
     {
       href: "/veg",
       icon: ShoppingBasket,
-      title: locale === "bn" ? "সকালের সবজি বাজার" : "Fresh Market",
-      desc: locale === "bn" ? "তাজা সবজি অর্ডার" : "Morning vegetables"
+      title: locale === "bn" ? "সকালের সবজি" : "Fresh Market",
+      desc: locale === "bn" ? "রাত ৯টার আগে অর্ডার" : "Order before 9 pm, 7–9 am delivery"
     },
     {
       href: "/books",
       icon: BookOpen,
-      title: locale === "bn" ? "পুরোনো বই বিনিময়" : "Book Exchange",
-      desc: locale === "bn" ? "আসল বই কেনাবেচা" : "Buy and sell books"
+      title: locale === "bn" ? "পুরোনো বই" : "Book Exchange",
+      desc: locale === "bn" ? "কোর্স ও সেমিস্টারের বই" : "Original textbooks by semester"
     }
   ];
 
   return (
-    <div className="space-y-8">
-      {/* Search-first Deep Forest Green Hero */}
-      <section className="overflow-hidden rounded-[20px] bg-forest p-6 text-white shadow-sm sm:p-10">
-        <div className="max-w-3xl space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-accent">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{locale === "bn" ? "যাদবপুর বিশ্ববিদ্যালয়, কলকাতা" : "Jadavpur University, Kolkata"}</span>
+    <div className="space-y-12 lg:space-y-16">
+      {/* Photography-Led Responsive Hero (photo above on mobile, side-by-side on laptop/desktop) */}
+      <section className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div className="order-1 overflow-hidden rounded-card border border-border bg-surface lg:order-2 lg:col-span-6">
+          <div className="aspect-[16/10] w-full">
+            <SafeImage
+              src="/images/hero-campus-living.jpg"
+              alt="College students studying and exploring student rooms together in a bright shared study space"
+              eager
+              fallbackLabel="Campus student living"
+            />
           </div>
+        </div>
 
-          <div className="space-y-2">
-            <h1 className="text-[30px] font-bold leading-tight tracking-tight sm:text-[42px]">
+        <div className="order-2 space-y-5 lg:order-1 lg:col-span-6">
+          <div className="space-y-3">
+            <h1 className="text-[clamp(1.9rem,4vw,3.15rem)] font-bold leading-[1.1] tracking-tight text-ink">
               {t.hero.title}
             </h1>
-            <p className="text-sm leading-relaxed text-white/80 sm:text-base">
+            <p className="max-w-xl text-sm leading-relaxed text-muted sm:text-base">
               {t.hero.subtitle}
             </p>
           </div>
 
+          {/* Clean Search Card (stacked on mobile, compact grid on tablet/desktop) */}
           <form
             onSubmit={handleSearch}
-            className="flex flex-col gap-2.5 rounded-card bg-surface p-2.5 text-ink shadow-md sm:flex-row sm:items-center"
+            aria-label="Find your stay"
+            className="space-y-3 rounded-card border border-border bg-surface p-4 sm:p-5"
           >
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                aria-hidden="true"
-              />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t.hero.searchPlaceholder}
-                className="border-0 bg-canvas pl-10 focus:ring-0"
-                aria-label="Search PG, mess or location"
-              />
+            <p className="text-sm font-semibold text-ink">
+              {locale === "bn" ? "আপনার বাসা খুঁজুন" : "Find your stay"}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <FormField id="hero-area" label={locale === "bn" ? "কলেজ বা এলাকা" : "College or area"}>
+                <Select
+                  id="hero-area"
+                  value={areaId}
+                  onChange={(e) => setAreaId(e.target.value)}
+                >
+                  <option value="">Jadavpur University area</option>
+                  {areas.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {locale === "bn" ? a.nameBn : a.name}
+                    </option>
+                  ))}
+                </Select>
+              </FormField>
+
+              <FormField id="hero-type" label={locale === "bn" ? "থাকার ধরন" : "Stay type"}>
+                <Select
+                  id="hero-type"
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value)}
+                >
+                  <option value="">PG / Mess / Flat</option>
+                  <option value="mess">Mess</option>
+                  <option value="pg">PG</option>
+                  <option value="hostel">Hostel</option>
+                  <option value="flat">Flat share</option>
+                </Select>
+              </FormField>
+
+              <FormField id="hero-budget" label={locale === "bn" ? "মাসিক বাজেট" : "Monthly budget"}>
+                <Input
+                  id="hero-budget"
+                  type="number"
+                  min={1000}
+                  step={500}
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                  placeholder="Any budget (₹)"
+                />
+              </FormField>
             </div>
-            <Button type="submit" size="lg" className="w-full shrink-0 sm:w-auto">
+
+            <Button type="submit" size="lg" className="w-full sm:w-auto">
+              <Search className="h-4 w-4" aria-hidden="true" />
               {t.hero.findStays}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </form>
 
-          {/* Popular area quick chips */}
-          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <span className="text-white/65">
-              {locale === "bn" ? "জনপ্রিয় এলাকা:" : "Popular areas:"}
-            </span>
-            {areas.map((a) => (
-              <Link
-                key={a.id}
-                href={`/stays?areaId=${a.id}`}
-                className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-medium text-white transition hover:bg-white/20"
-              >
-                {locale === "bn" ? a.nameBn : a.name}
-              </Link>
-            ))}
-          </div>
+          <p className="text-xs text-muted">{t.noPaymentsRule}</p>
         </div>
       </section>
 
-      {/* 4 Clean Student Service Shortcuts */}
-      <section aria-labelledby="services-heading" className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 id="services-heading" className="text-lg font-bold text-ink sm:text-xl">
-            {locale === "bn" ? "শিক্ষার্থী সেবা দেখুন" : "Explore student services"}
-          </h2>
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline sm:text-sm"
-          >
-            <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-            {locale === "bn" ? "ড্যাশবোর্ড" : "Unified dashboard"}
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {services.map((s) => (
-            <Link key={s.href} href={s.href} className="group block">
-              <Card className="flex h-full items-start gap-3.5 p-4 transition duration-DEFAULT group-hover:border-primary/45 group-hover:shadow-md">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-primary-soft text-forest transition group-hover:bg-forest group-hover:text-white">
-                  <s.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-ink group-hover:text-primary sm:text-base">
-                    {s.title}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-muted">{s.desc}</p>
-                </div>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured Verified Stays (SSR-rendered immediately, zero loading flash!) */}
-      <section aria-labelledby="featured-heading" className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 id="featured-heading" className="text-lg font-bold text-ink sm:text-xl">
-              {locale === "bn" ? "যাচাইকৃত বাসা" : "Verified stays"}
+      {/* Featured Photography-Led Stays ("Good places, close to campus.") */}
+      <section aria-labelledby="featured-heading" className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="space-y-1">
+            <h2 id="featured-heading" className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+              {locale === "bn" ? "ক্যাম্পাসের কাছে ভালো বাসা।" : "Good places, close to campus."}
             </h2>
-            <p className="text-xs text-muted">
-              Complete monthly cost including electricity, Wi-Fi, meals and commute
+            <p className="text-sm text-muted">
+              True monthly cost shown upfront — rent, electricity, Wi-Fi, meals and commute.
             </p>
           </div>
           <Link
             href="/stays"
-            className="text-xs font-bold uppercase tracking-wide text-primary hover:underline sm:text-sm"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
           >
-            {locale === "bn" ? "সব দেখুন →" : "View all →"}
+            {locale === "bn" ? "সব দেখুন" : "View all stays"}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="stay-grid">
           {initialStays.slice(0, 3).map((stay) => (
             <ListingCard key={stay.id} stay={stay} />
           ))}
         </div>
       </section>
 
-      {/* Trust Levels L0–L3 Differentiator */}
-      <section aria-labelledby="trust-heading" className="rounded-card border border-border bg-surface p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="trust-heading" className="text-lg font-bold text-ink">
-            {locale === "bn" ? "চারটি ট্রাস্ট স্তর (L0–L3)" : "How our L0–L3 trust levels work"}
-          </h2>
-          <Link href="/legal" className="text-xs font-semibold text-primary hover:underline">
+      {/* Practical Student Services (1 col on 320px, 2 col on 375px+, 4 col on laptop/desktop) */}
+      <section aria-labelledby="services-heading" className="space-y-5 border-t border-border pt-10">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="space-y-1">
+            <h2 id="services-heading" className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+              {locale === "bn" ? "দৈনন্দিন ক্যাম্পাস সেবা" : "Everyday student services"}
+            </h2>
+            <p className="text-sm text-muted">
+              One account for housing, mess bills, morning vegetables and semester textbooks.
+            </p>
+          </div>
+          <Link
+            href="/dashboard"
+            className="text-sm font-semibold text-primary hover:underline"
+          >
+            {locale === "bn" ? "ড্যাশবোর্ড খুলুন →" : "Open student dashboard →"}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          {services.map((s) => (
+            <Link
+              key={s.href}
+              href={s.href}
+              className="group flex min-w-0 items-start gap-3 rounded-card border border-border bg-canvas p-4 transition hover:border-primary/40 hover:bg-surface"
+            >
+              <s.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-ink group-hover:text-primary sm:text-base">
+                  {s.title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted">{s.desc}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* How It Works — Transparent L0-L3 Verification */}
+      <section
+        id="how-it-works"
+        aria-labelledby="how-heading"
+        className="scroll-mt-20 space-y-5 rounded-card border border-border bg-surface p-5 sm:p-8"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="space-y-1">
+            <h2 id="how-heading" className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+              {locale === "bn" ? "কীভাবে যাচাই করি" : "How verification works"}
+            </h2>
+            <p className="text-sm text-muted">
+              Every listing states plainly what was checked, by whom and when.{" "}
+              <span className="font-medium text-ink">
+                Visual checks are not structural safety certificates.
+              </span>
+            </p>
+          </div>
+          <Link href="/legal" className="text-sm font-semibold text-primary hover:underline">
             Safety & legal rules →
           </Link>
         </div>
-        <p className="mt-1 text-xs text-muted">{t.stays.visualSafetyNote}</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(["L0", "L1", "L2", "L3"] as const).map((lvl) => (
-            <div key={lvl} className="rounded-control border border-border bg-canvas p-3">
+            <div
+              key={lvl}
+              className="rounded-control border border-border bg-canvas p-3.5"
+            >
               <TrustBadge level={lvl} showExplanation />
             </div>
           ))}

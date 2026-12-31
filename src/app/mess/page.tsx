@@ -186,7 +186,7 @@ export default function MessPage() {
             <UtensilsCrossed className="h-4 w-4 text-primary" aria-hidden="true" />
             Mark daily meals
           </h2>
-          <p className="rounded-control bg-accent-soft px-3 py-2 text-xs font-medium text-warning">
+          <p className="rounded-control border border-border bg-surface px-3 py-2 text-xs font-medium text-ink">
             {t.mess.cutoffNote}
           </p>
           <form onSubmit={(e) => void handleMarkMeal(e)} className="space-y-3">
@@ -256,36 +256,66 @@ export default function MessPage() {
             </Button>
           </div>
 
-          <table className="w-full min-w-[600px] text-sm">
-            <thead className="border-b border-border bg-canvas text-left text-xs uppercase text-muted">
-              <tr>
-                <th className="px-3 py-2.5">Member</th>
-                <th className="px-3 py-2.5 text-right">Meals</th>
-                <th className="px-3 py-2.5 text-right">Meal cost</th>
-                <th className="px-3 py-2.5 text-right">Fixed share</th>
-                <th className="px-3 py-2.5 text-right">Already spent</th>
-                <th className="px-3 py-2.5 text-right">Final dues</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {data.statement.members.map((m) => (
-                <tr key={m.memberId}>
-                  <td className="px-3 py-2.5 font-medium text-ink">{m.name}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{m.meals}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{formatINR(m.mealCost)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{formatINR(m.fixedShare)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-success">−{formatINR(m.alreadySpent)}</td>
-                  <td
-                    className={`px-3 py-2.5 text-right font-bold tabular-nums ${
-                      m.dues > 0 ? "text-danger" : "text-success"
+          {/* Mobile readable summary cards */}
+          <div className="grid gap-3 md:hidden">
+            {data.statement.members.map((m) => (
+              <div
+                key={m.memberId}
+                className="rounded-control border border-border bg-surface p-3.5 text-sm"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-ink">{m.name}</strong>
+                  <span
+                    className={`font-bold tabular-nums ${
+                      m.dues > 0 ? "text-danger" : "text-primary"
                     }`}
                   >
                     {m.dues > 0 ? `Owes ${formatINR(m.dues)}` : `Gets ${formatINR(Math.abs(m.dues))}`}
-                  </td>
+                  </span>
+                </div>
+                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted">
+                  <div>Meals: <strong className="text-ink tabular-nums">{m.meals}</strong></div>
+                  <div>Meal cost: <strong className="text-ink tabular-nums">{formatINR(m.mealCost)}</strong></div>
+                  <div>Fixed share: <strong className="text-ink tabular-nums">{formatINR(m.fixedShare)}</strong></div>
+                  <div>Spent: <strong className="text-primary tabular-nums">−{formatINR(m.alreadySpent)}</strong></div>
+                </dl>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[600px] text-sm">
+              <thead className="border-b border-border bg-surface text-left text-xs uppercase text-muted">
+                <tr>
+                  <th className="px-3 py-2.5">Member</th>
+                  <th className="px-3 py-2.5 text-right">Meals</th>
+                  <th className="px-3 py-2.5 text-right">Meal cost</th>
+                  <th className="px-3 py-2.5 text-right">Fixed share</th>
+                  <th className="px-3 py-2.5 text-right">Already spent</th>
+                  <th className="px-3 py-2.5 text-right">Final dues</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {data.statement.members.map((m) => (
+                  <tr key={m.memberId}>
+                    <td className="px-3 py-2.5 font-medium text-ink">{m.name}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums">{m.meals}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums">{formatINR(m.mealCost)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums">{formatINR(m.fixedShare)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums text-primary">−{formatINR(m.alreadySpent)}</td>
+                    <td
+                      className={`px-3 py-2.5 text-right font-bold tabular-nums ${
+                        m.dues > 0 ? "text-danger" : "text-primary"
+                      }`}
+                    >
+                      {m.dues > 0 ? `Owes ${formatINR(m.dues)}` : `Gets ${formatINR(Math.abs(m.dues))}`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Card>
       )}
 

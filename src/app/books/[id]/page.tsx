@@ -142,7 +142,7 @@ export default function BookDetailPage() {
             <p className="text-xs text-muted">Seller</p>
             <p className="text-sm font-semibold text-ink">{book.sellerName}</p>
             <p className="inline-flex items-center gap-1 text-xs text-muted">
-              <Star className="h-3.5 w-3.5 fill-accent text-accent" aria-hidden="true" />
+              <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden="true" />
               {book.sellerRating}
             </p>
           </div>
@@ -155,7 +155,7 @@ export default function BookDetailPage() {
           Public campus handover spot: <strong>{book.pickupSpot}</strong>
         </p>
 
-        <div className="flex items-start gap-2 rounded-control bg-accent-soft p-3 text-xs text-warning">
+        <div className="flex items-start gap-2 rounded-control border border-border bg-surface p-3 text-xs text-ink">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>
             <strong>No advance payment.</strong> Meet in public on campus, inspect the original printed book, then pay by cash or UPI. One accepted buyer per book (48-hour hold).

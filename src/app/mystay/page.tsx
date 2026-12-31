@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Camera, Receipt, MessageSquareWarning, CheckCircle2, Clock } from "lucide-react";
 import { useAuth } from "@/lib/auth/context";
 import { Badge, Button, Card, FormField, Input, Select, Textarea } from "@/components/ui/primitives";
+import { SafeImage } from "@/components/SafeImage";
 import { formatINR } from "@/lib/utils";
 
 interface MyStayData {
@@ -326,7 +327,9 @@ export default function MyStayPage() {
                 </p>
                 <p className="text-sm text-ink">{rep.termsSummary}</p>
                 {rep.photos[0] && (
-                  <img src={rep.photos[0]} alt="Room condition photo" className="h-32 w-full rounded-control object-cover" />
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-control bg-surface">
+                    <SafeImage src={rep.photos[0]} alt="Room condition photo" />
+                  </div>
                 )}
               </Card>
             ))}

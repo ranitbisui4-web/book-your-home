@@ -5,9 +5,9 @@ import { AuthProvider } from "@/lib/auth/context";
 import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: "CampusNest — Checked Stays, Mess Life, Fresh Vegetables & Old Books",
+  title: "CampusNest — Find your place. Make it yours.",
   description:
-    "Installable student web app for verified messes and PGs near college, true monthly cost, mess meal accounts, morning market vegetables, and original old-book exchange.",
+    "Verified student accommodation, mess accounts, fresh morning vegetables, and original old-book exchange near campus.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#123D2B",
+  themeColor: "#126344",
   width: "device-width",
   initialScale: 1
 };
@@ -29,11 +29,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen font-sans antialiased">
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <I18nProvider>
           <AuthProvider>
             <AppShell>{children}</AppShell>

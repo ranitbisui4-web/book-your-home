@@ -197,7 +197,7 @@ export default function AdminPage() {
 
       {/* Metrics */}
       {data && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
           {[
             ["Live", data.metrics.liveListings],
             ["Pending", data.metrics.pendingApproval],
@@ -363,7 +363,7 @@ export default function AdminPage() {
                 <p className="font-semibold text-ink">{sp.title}</p>
                 <p className="text-xs text-muted">{sp.description}</p>
               </div>
-              <Badge tone="accent">Sponsored</Badge>
+              <Badge tone="dark">Sponsored</Badge>
             </Card>
           ))}
         </div>
