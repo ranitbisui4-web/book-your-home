@@ -7,7 +7,8 @@ import {
   MAX_ACTIVE_BOOK_LISTINGS_PER_STUDENT
 } from "@/modules/books";
 import { generateId } from "@/lib/utils";
-import { checkRateLimit, getRequestClientKey } from "@/lib/security/rate-limit";
+import { checkRateLimitAsync, getRequestClientKey, rateLimitResponse } from "@/lib/security/rate-limit";
+import { isSupabaseStorageActive, listBooksSupabase } from "@/lib/store/supabase";
 
 export async function GET(req: Request) {
   const db = getDB();
@@ -16,6 +17,13 @@ export async function GET(req: Request) {
   const course = url.searchParams.get("course") ?? "";
   const semester = url.searchParams.get("semester") ? Number(url.searchParams.get("semester")) : null;
   const status = url.searchParams.get("status") ?? "";
+
+  if (isSupabaseStorageActive() && !q && !course && !semester && !status) {
+    const sbData = await listBooksSupabase();
+    if (sbData) {
+      return NextResponse.json({ ...sbData, courses: [] });
+    }
+  }
 
   let books = db.bookListings.filter((b) => b.status !== "removed");
   if (q) {
@@ -36,13 +44,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const rl = checkRateLimit(getRequestClientKey(req, "books_create"), 20, 60_000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: `Too many requests. Try again in ${rl.retryAfterSec}s.` },
-      { status: 429 }
-    );
-  }
+  const rl = await checkRateLimitAsync(getRequestClientKey(req, "books_create"), 20, 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl);
 
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Please sign in to list a book." }, { status: 401 });

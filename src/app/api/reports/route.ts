@@ -3,7 +3,7 @@ import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
 import { createReportSchema } from "@/modules/reports";
 import { generateId } from "@/lib/utils";
-import { checkRateLimit, getRequestClientKey } from "@/lib/security/rate-limit";
+import { checkRateLimitAsync, getRequestClientKey, rateLimitResponse } from "@/lib/security/rate-limit";
 
 // TC-12: Report a listing -> Appears in the admin queue
 export async function GET() {
@@ -16,13 +16,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const rl = checkRateLimit(getRequestClientKey(req, "reports_create"), 10, 60_000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: `Too many reports submitted. Try again in ${rl.retryAfterSec}s.` },
-      { status: 429 }
-    );
-  }
+  const rl = await checkRateLimitAsync(getRequestClientKey(req, "reports_create"), 10, 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl);
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Please sign in to report." }, { status: 401 });
 

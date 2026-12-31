@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  getStayDetailSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
 import { calculateTrueMonthlyCost, evaluateVacancyStatus } from "@/modules/stays";
 
 const patchSchema = z.object({
@@ -14,11 +18,36 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
+  const user = await getCurrentUser();
+
+  if (isSupabaseStorageActive()) {
+    const result = await getStayDetailSupabase(
+      id,
+      user ? { id: user.id, roles: user.roles } : null
+    );
+    if (result && "error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+    if (result) return NextResponse.json(result);
+  }
+
   const db = getDB();
   const stay = db.stays.find((s) => s.id === id);
   if (!stay) return NextResponse.json({ error: "Listing not found" }, { status: 404 });
 
   const status = evaluateVacancyStatus(stay.status, stay.lastVacancyConfirmedAt);
+  const isPublic = status === "live" || status === "unconfirmed";
+  const isPrivileged = Boolean(
+    user &&
+      (stay.ownerId === user.id ||
+        hasRole(user, "admin") ||
+        hasRole(user, "verifier"))
+  );
+  // Approved decision: restrict non-approved/hidden listings from public visibility
+  if (!isPublic && !isPrivileged) {
+    return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+  }
+
   const costBreakdown = calculateTrueMonthlyCost({
     rentMonthly: stay.rentMonthly,
     electricityMonthly: stay.electricityMonthly,

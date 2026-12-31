@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  closeMessMonthAtomicSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
 import { calculateMessStatement, closeMonthSchema } from "@/modules/mess";
 import { generateId } from "@/lib/utils";
 
@@ -11,6 +15,18 @@ export async function POST(req: Request) {
   const body: unknown = await req.json();
   const parsed = closeMonthSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+
+  if (isSupabaseStorageActive()) {
+    const result = await closeMessMonthAtomicSupabase({
+      messIdOrLegacy: parsed.data.messId,
+      monthKey: parsed.data.monthKey,
+      actorId: user.id
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
+    }
+    return NextResponse.json(result, { status: 201 });
+  }
 
   const db = getDB();
   const group = db.messGroups.find((g) => g.id === parsed.data.messId);

@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  completeSafetyCheckAtomicSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
 import { safetyCheckSchema } from "@/modules/stays";
 import { generateId } from "@/lib/utils";
 
@@ -14,6 +18,27 @@ export async function POST(req: Request) {
   const parsed = safetyCheckSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid safety check payload" }, { status: 400 });
+  }
+
+  if (isSupabaseStorageActive()) {
+    const result = await completeSafetyCheckAtomicSupabase({
+      listingIdOrLegacy: parsed.data.listingId,
+      verifierId: user!.id,
+      trustLevel: parsed.data.trustLevel,
+      exitClear: parsed.data.exitClear,
+      electricalSafeVisual: parsed.data.electricalSafeVisual,
+      lightingAdequate: parsed.data.lightingAdequate,
+      waterCleanVisual: parsed.data.waterCleanVisual,
+      lockableDoors: parsed.data.lockableDoors,
+      phoneVerified: parsed.data.phoneVerified,
+      ownerIdChecked: parsed.data.ownerIdChecked,
+      siteVisited: parsed.data.siteVisited,
+      notes: parsed.data.notes ?? ""
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
+    }
+    return NextResponse.json(result, { status: 201 });
   }
 
   const db = getDB();

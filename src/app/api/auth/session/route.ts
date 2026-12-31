@@ -1,54 +1,90 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDB } from "@/lib/store/db";
-import { COOKIE_NAME, createSessionToken, getCurrentUser } from "@/lib/auth/session";
+import {
+  COOKIE_NAME,
+  createSessionToken,
+  getCurrentUser,
+  getSessionCookieOptions,
+  isDemoAuthEnabled
+} from "@/lib/auth/session";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
+import {
+  checkRateLimitAsync,
+  getRequestClientKey,
+  rateLimitResponse
+} from "@/lib/security/rate-limit";
 
 const switchSchema = z.object({
-  userId: z.string().min(1)
+  userId: z.string().min(1).max(100)
 });
 
 export async function GET() {
-  const db = getDB();
-  let user = await getCurrentUser();
-  // Provide demo user metadata so UI can show quick role switching for evaluation
-  const demoUsers = db.users.map((u) => ({
-    id: u.id,
-    fullName: u.fullName,
-    email: u.email,
-    roles: u.roles
-  }));
+  const user = await getCurrentUser();
+  const demoAuthEnabled = isDemoAuthEnabled();
+  const supabaseAuthEnabled = isSupabaseConfigured();
 
-  if (!user) {
-    // Auto-select Arjun (student) in response preview if no cookie yet without silently bypassing strict API auth checks
-    return NextResponse.json({ user: null, demoUsers });
-  }
+  // Never expose user lists / demo switch targets unless explicitly enabled in local dev
+  const demoUsers = demoAuthEnabled
+    ? getDB().users.map((u) => ({
+        id: u.id,
+        fullName: u.fullName,
+        email: u.email,
+        roles: u.roles
+      }))
+    : [];
 
   return NextResponse.json({
-    user: {
-      id: user.id,
-      fullName: user.fullName,
-      email: user.email,
-      phone: user.phone,
-      language: user.language,
-      course: user.course,
-      semester: user.semester,
-      roles: user.roles,
-      emailAlerts: user.emailAlerts,
-      pushAlerts: user.pushAlerts,
-      strikeCount: user.strikeCount,
-      blockedUntil: user.blockedUntil,
-      banned: user.banned
-    },
-    demoUsers
+    user: user
+      ? {
+          id: user.id,
+          fullName: user.fullName,
+          email: user.email,
+          phone: user.phone,
+          language: user.language,
+          course: user.course,
+          semester: user.semester,
+          roles: user.roles,
+          emailAlerts: user.emailAlerts,
+          pushAlerts: user.pushAlerts,
+          strikeCount: user.strikeCount,
+          blockedUntil: user.blockedUntil,
+          banned: user.banned
+        }
+      : null,
+    demoUsers,
+    demoAuthEnabled,
+    supabaseAuthEnabled
   });
 }
 
 export async function POST(req: Request) {
-  const body: unknown = await req.json();
+  // Strictly disabled in production and whenever ENABLE_DEMO_AUTH !== "true"
+  if (!isDemoAuthEnabled()) {
+    return NextResponse.json(
+      {
+        error:
+          "Demo user switching is disabled in production. Please sign in with Supabase Auth."
+      },
+      { status: 403 }
+    );
+  }
+
+  const rl = await checkRateLimitAsync(getRequestClientKey(req, "auth_demo_switch"), 15, 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl);
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
   const parsed = switchSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid user selection" }, { status: 400 });
   }
+
   const db = getDB();
   const target = db.users.find((u) => u.id === parsed.data.userId);
   if (!target) {
@@ -56,12 +92,14 @@ export async function POST(req: Request) {
   }
 
   const token = createSessionToken(target.id);
-  const res = NextResponse.json({ user: target });
-  res.cookies.set(COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 14
+  const res = NextResponse.json({
+    user: {
+      id: target.id,
+      fullName: target.fullName,
+      email: target.email,
+      roles: target.roles
+    }
   });
+  res.cookies.set(COOKIE_NAME, token, getSessionCookieOptions());
   return res;
 }

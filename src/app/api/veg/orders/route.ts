@@ -9,7 +9,7 @@ import {
   VEG_MIN_ORDER
 } from "@/modules/veg";
 import { addDaysDateKey, generateId, generateShortCode, getISTParts } from "@/lib/utils";
-import { checkRateLimit, getRequestClientKey } from "@/lib/security/rate-limit";
+import { checkRateLimitAsync, getRequestClientKey, rateLimitResponse } from "@/lib/security/rate-limit";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -28,13 +28,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const rl = checkRateLimit(getRequestClientKey(req, "veg_order"), 20, 60_000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: `Too many requests. Try again in ${rl.retryAfterSec}s.` },
-      { status: 429 }
-    );
-  }
+  const rl = await checkRateLimitAsync(getRequestClientKey(req, "veg_order"), 20, 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl);
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Please sign in to place a vegetable order." }, { status: 401 });
 

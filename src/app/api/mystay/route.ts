@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
 import {
+  getMyStayRecordsSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
+import {
   createComplaintSchema,
   createConditionReportSchema,
   createRentReceiptSchema
@@ -19,6 +23,18 @@ export async function GET(req: Request) {
 
   const isAdmin = hasRole(user, "admin");
   const isOwner = hasRole(user, "owner");
+
+  if (isSupabaseStorageActive()) {
+    const result = await getMyStayRecordsSupabase({
+      userId: user.id,
+      isAdmin,
+      requestedStudentId
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 403 });
+    }
+    return NextResponse.json(result);
+  }
 
   if (requestedStudentId && requestedStudentId !== user.id && !isAdmin) {
     return NextResponse.json(

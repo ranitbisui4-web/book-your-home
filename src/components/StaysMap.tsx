@@ -3,8 +3,36 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MapPin, GraduationCap } from "lucide-react";
+import type { StyleSpecification } from "maplibre-gl";
 import type { ListingCardData } from "./ListingCard";
 import { formatINR } from "@/lib/utils";
+
+// Reliable street-level Kolkata map style (no API key required).
+// Override via NEXT_PUBLIC_MAP_STYLE_URL for MapTiler, Protomaps, OpenFreeMap, etc.
+const DEFAULT_RASTER_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    "carto-voyager": {
+      type: "raster",
+      tiles: [
+        "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
+        "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
+        "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"
+      ],
+      tileSize: 256,
+      attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+    }
+  },
+  layers: [
+    {
+      id: "carto-voyager-layer",
+      type: "raster",
+      source: "carto-voyager",
+      minzoom: 0,
+      maxzoom: 19
+    }
+  ]
+};
 
 interface MapProps {
   stays: Array<ListingCardData & { lat: number; lng: number }>;
@@ -21,6 +49,7 @@ export function StaysMap({ stays, college, className }: MapProps) {
     if (!containerRef.current || mapFailed) return;
     let mapInstance: import("maplibre-gl").Map | null = null;
     let cancelled = false;
+    let mapLoaded = false;
 
     void (async () => {
       try {
@@ -28,22 +57,41 @@ export function StaysMap({ stays, college, className }: MapProps) {
         await import("maplibre-gl/dist/maplibre-gl.css");
         if (cancelled || !containerRef.current) return;
 
+        // Required for MapLibre GL v5 worker execution under Next.js 15 / Webpack bundling
+        if (typeof maplibregl.setWorkerUrl === "function") {
+          maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
+        }
+
+        const envStyleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL?.trim();
+        const style: string | StyleSpecification = envStyleUrl || DEFAULT_RASTER_STYLE;
+
         mapInstance = new maplibregl.Map({
           container: containerRef.current,
-          style:
-            process.env.NEXT_PUBLIC_MAP_STYLE_URL ||
-            "https://demotiles.maplibre.org/style.json",
+          style,
           center: [college.lng, college.lat],
-          zoom: 13.5
+          zoom: 13.8,
+          attributionControl: { compact: true }
+        });
+
+        mapInstance.addControl(
+          new maplibregl.NavigationControl({ showCompass: false }),
+          "top-right"
+        );
+
+        mapInstance.on("load", () => {
+          mapLoaded = true;
         });
 
         mapInstance.on("error", () => {
-          setMapFailed(true);
+          if (!mapLoaded && !cancelled) {
+            setMapFailed(true);
+          }
         });
 
         const collegeEl = document.createElement("div");
         collegeEl.className = "campusnest-pin campusnest-pin-college";
         collegeEl.textContent = "JU";
+        collegeEl.setAttribute("aria-label", college.name);
         new maplibregl.Marker({ element: collegeEl })
           .setLngLat([college.lng, college.lat])
           .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML(`<strong>${college.name}</strong>`))
@@ -56,7 +104,9 @@ export function StaysMap({ stays, college, className }: MapProps) {
           const el = document.createElement("button");
           el.type = "button";
           el.className = "campusnest-pin";
-          el.textContent = formatINR(stay.costBreakdown.totalMonthly);
+          const priceLabel = formatINR(stay.costBreakdown.totalMonthly);
+          el.textContent = priceLabel;
+          el.setAttribute("aria-label", `${stay.title}, ${priceLabel} per month`);
           el.addEventListener("click", () => setActiveStayId(stay.id));
           new maplibregl.Marker({ element: el })
             .setLngLat([stay.lng, stay.lat])

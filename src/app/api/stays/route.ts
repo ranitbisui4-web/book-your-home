@@ -8,7 +8,8 @@ import {
   evaluateVacancyStatus
 } from "@/modules/stays";
 import { generateId, haversineKm } from "@/lib/utils";
-import { checkRateLimit, getRequestClientKey } from "@/lib/security/rate-limit";
+import { checkRateLimitAsync, getRequestClientKey, rateLimitResponse } from "@/lib/security/rate-limit";
+import { isSupabaseStorageActive, listStaysSupabase } from "@/lib/store/supabase";
 
 export async function GET(req: Request) {
   const db = getDB();
@@ -33,6 +34,13 @@ export async function GET(req: Request) {
 
   const user = await getCurrentUser();
   const isPrivileged = includeAll && (hasRole(user, "admin") || hasRole(user, "verifier") || hasRole(user, "owner"));
+
+  if (isSupabaseStorageActive() && !q && !areaId && !propertyType && !maxPrice && !maxDistanceKm) {
+    const sbData = await listStaysSupabase(isPrivileged);
+    if (sbData) {
+      return NextResponse.json(sbData);
+    }
+  }
 
   const trustRank: Record<string, number> = { L0: 0, L1: 1, L2: 2, L3: 3 };
 
@@ -141,13 +149,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const rl = checkRateLimit(getRequestClientKey(req, "stays_create"), 15, 60_000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: `Too many requests. Try again in ${rl.retryAfterSec}s.` },
-      { status: 429 }
-    );
-  }
+  const rl = await checkRateLimitAsync(getRequestClientKey(req, "stays_create"), 15, 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl);
 
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Please sign in first." }, { status: 401 });

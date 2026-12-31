@@ -27,6 +27,8 @@ interface AuthContextValue {
     email: string;
     roles: AppRole[];
   }>;
+  demoAuthEnabled: boolean;
+  supabaseAuthEnabled: boolean;
   loading: boolean;
   refresh: () => Promise<void>;
   switchDemoUser: (userId: string) => Promise<void>;
@@ -36,6 +38,8 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue>({
   user: null,
   availableDemoUsers: [],
+  demoAuthEnabled: false,
+  supabaseAuthEnabled: false,
   loading: true,
   refresh: async () => {},
   switchDemoUser: async () => {},
@@ -47,6 +51,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [availableDemoUsers, setAvailableDemoUsers] = useState<
     Array<{ id: string; fullName: string; email: string; roles: AppRole[] }>
   >([]);
+  const [demoAuthEnabled, setDemoAuthEnabled] = useState(false);
+  const [supabaseAuthEnabled, setSupabaseAuthEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -56,9 +62,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const data = (await res.json()) as {
           user: SessionUser | null;
           demoUsers: Array<{ id: string; fullName: string; email: string; roles: AppRole[] }>;
+          demoAuthEnabled?: boolean;
+          supabaseAuthEnabled?: boolean;
         };
         setUser(data.user);
-        setAvailableDemoUsers(data.demoUsers);
+        setAvailableDemoUsers(data.demoUsers ?? []);
+        setDemoAuthEnabled(Boolean(data.demoAuthEnabled));
+        setSupabaseAuthEnabled(Boolean(data.supabaseAuthEnabled));
       }
     } finally {
       setLoading(false);
@@ -87,7 +97,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, availableDemoUsers, loading, refresh, switchDemoUser, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        availableDemoUsers,
+        demoAuthEnabled,
+        supabaseAuthEnabled,
+        loading,
+        refresh,
+        switchDemoUser,
+        logout
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

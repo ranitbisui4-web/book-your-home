@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, isUserBlocked } from "@/lib/auth/session";
+import {
+  isSupabaseStorageActive,
+  reserveBookAtomicSupabase
+} from "@/lib/store/supabase";
 import { BOOK_RESERVATION_HOURS } from "@/modules/books";
 
 // TC-10: Second student requests a reserved book -> Shown as reserved / rejected cleanly
@@ -15,6 +19,19 @@ export async function POST(
   }
 
   const { id } = await context.params;
+
+  if (isSupabaseStorageActive()) {
+    const result = await reserveBookAtomicSupabase({
+      listingIdOrLegacy: id,
+      buyerId: user.id,
+      holdHours: BOOK_RESERVATION_HOURS
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 409 });
+    }
+    return NextResponse.json(result);
+  }
+
   const db = getDB();
   const book = db.bookListings.find((b) => b.id === id);
   if (!book) return NextResponse.json({ error: "Book not found" }, { status: 404 });

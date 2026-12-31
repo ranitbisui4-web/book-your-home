@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  isSupabaseStorageActive,
+  runVacancyStalenessJobSupabase
+} from "@/lib/store/supabase";
 import { evaluateVacancyStatus } from "@/modules/stays";
 
 export async function GET() {
@@ -61,6 +65,13 @@ export async function POST() {
   const user = await getCurrentUser();
   if (!hasRole(user, "admin")) {
     return NextResponse.json({ error: "Admin role required." }, { status: 403 });
+  }
+  if (isSupabaseStorageActive()) {
+    const result = await runVacancyStalenessJobSupabase(user!.id);
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 500 });
+    }
+    return NextResponse.json(result);
   }
   const db = getDB();
   let markedUnconfirmed = 0;

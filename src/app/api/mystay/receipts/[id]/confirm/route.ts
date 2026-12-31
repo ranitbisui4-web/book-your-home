@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  confirmRentReceiptSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
 
 export async function POST(
   _req: Request,
@@ -9,6 +13,15 @@ export async function POST(
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { id } = await context.params;
+
+  if (isSupabaseStorageActive()) {
+    const result = await confirmRentReceiptSupabase(id);
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 403 });
+    }
+    return NextResponse.json(result);
+  }
+
   const db = getDB();
   const receipt = db.rentReceipts.find((r) => r.id === id);
   if (!receipt) return NextResponse.json({ error: "Receipt not found" }, { status: 404 });

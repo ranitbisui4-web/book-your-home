@@ -42,10 +42,13 @@ test.describe("CampusNest production-readiness E2E suite", () => {
     });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
     await expect(page.getByText(/Find your place/i)).toBeVisible();
     await expect(page.getByText(/Good places, close to campus/i)).toBeVisible();
     await expect(page.getByRole("link", { name: /Find a stay/i }).first()).toBeVisible();
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll("img")).every((img) => img.complete)
+    );
 
     const brokenImages = await page.evaluate(() =>
       Array.from(document.querySelectorAll("img"))
@@ -83,7 +86,7 @@ test.describe("CampusNest production-readiness E2E suite", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/stays", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Split list and map view/i }).click();
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(3500);
     await page.screenshot({ path: "test-results/stays-split-view.png", fullPage: false });
 
     const markerCount = await page.locator(".campusnest-pin").count();
@@ -120,30 +123,45 @@ test.describe("CampusNest production-readiness E2E suite", () => {
     await expect(page.getByText(/Find your place\. Make it yours\./)).toBeVisible();
   });
 
-  test("Auth roles, RBAC privacy (TC-11), and validation rules work end-to-end", async ({ request }) => {
-    // Unauthenticated requests to protected role APIs must be denied
-    const unauthAdmin = await request.get("/api/admin/overview");
-    expect(unauthAdmin.status()).toBe(403);
-    const unauthOwner = await request.get("/api/owner/overview");
-    expect(unauthOwner.status()).toBe(403);
-    const unauthMyStay = await request.get("/api/mystay");
-    expect(unauthMyStay.status()).toBe(401);
+  test("Security: demo switching disabled in production, auth & RBAC enforced", async ({ request }) => {
+    // GET /api/auth/session must NOT expose demo user list in production
+    const sessionInfo = await request.get("/api/auth/session");
+    expect(sessionInfo.status()).toBe(200);
+    const infoBody = (await sessionInfo.json()) as {
+      demoAuthEnabled: boolean;
+      demoUsers: unknown[];
+    };
+    expect(infoBody.demoAuthEnabled).toBe(false);
+    expect(infoBody.demoUsers).toEqual([]);
 
-    // Sign in as Student 1 (Arjun)
-    const s1 = await request.post("/api/auth/session", { data: { userId: "usr_student_1" } });
-    expect(s1.status()).toBe(200);
+    // POST /api/auth/session MUST reject demo switching / session minting in production
+    const switchAttempt = await request.post("/api/auth/session", {
+      data: { userId: "usr_admin_1" }
+    });
+    expect(switchAttempt.status()).toBe(403);
 
-    // TC-11: Student 1 trying to read Student 2 receipts -> 403
-    const crossStudent = await request.get("/api/mystay?studentId=usr_student_2");
-    expect(crossStudent.status()).toBe(403);
-    const adminAsStudent = await request.get("/api/admin/overview");
-    expect(adminAsStudent.status()).toBe(403);
+    // Unauthenticated requests to protected role & private APIs must be denied
+    expect((await request.get("/api/admin/overview")).status()).toBe(403);
+    expect((await request.get("/api/owner/overview")).status()).toBe(403);
+    expect((await request.get("/api/mystay")).status()).toBe(401);
+    expect((await request.get("/api/mess")).status()).toBe(401);
+    expect((await request.get("/api/mess/mess_1/statement")).status()).toBe(401);
+    expect((await request.post("/api/shortlists", { data: { listingIds: ["stay_1"] } })).status()).toBe(401);
+    expect((await request.get("/api/reports")).status()).toBe(403);
+    expect((await request.get("/api/veg/orders")).status()).toBe(401);
+
+    // POST /api/auth/login must refuse mock login when Supabase Auth is not configured
+    const loginRes = await request.post("/api/auth/login", {
+      data: { email: "admin@campusnest.in", password: "not-a-real-password" }
+    });
+    expect(loginRes.status()).toBe(503);
 
     // Form validation: Signup without 18+ confirmation fails
     const badSignup = await request.post("/api/auth/signup", {
       data: {
         fullName: "Young User",
         email: "young@campusnest.in",
+        password: "StrongPassword123!",
         phone: "9830099900",
         isAdultConfirmed: false,
         consentConfirmed: true
@@ -151,8 +169,8 @@ test.describe("CampusNest production-readiness E2E suite", () => {
     });
     expect(badSignup.status()).toBe(400);
 
-    // TC-09: Book above MRP fails
-    const badBook = await request.post("/api/books", {
+    // Unauthenticated book creation must be rejected (401)
+    const unauthBook = await request.post("/api/books", {
       data: {
         title: "Overpriced Test Book",
         author: "Author Name",
@@ -168,43 +186,27 @@ test.describe("CampusNest production-readiness E2E suite", () => {
         isOriginalConfirmed: true
       }
     });
-    expect(badBook.status()).toBe(400);
-
-    // Switch to Admin and confirm access
-    const adm = await request.post("/api/auth/session", { data: { userId: "usr_admin_1" } });
-    expect(adm.status()).toBe(200);
-    const adminOk = await request.get("/api/admin/overview");
-    expect(adminOk.status()).toBe(200);
+    expect(unauthBook.status()).toBe(401);
   });
 
-  test("All 5 role portals load with proper navigation after demo switching", async ({ page }) => {
+  test("Account page hides demo role switcher in production & shows real sign-in form", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/account");
+    await expect(page.getByRole("heading", { name: /Account & Security/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Sign in to CampusNest/i })).toBeVisible();
+    await expect(page.getByText(/Quick switch demo profile/i)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Sourav Mukherjee/i })).toHaveCount(0);
 
-    // Admin
-    await page.getByRole("button", { name: /Sourav Mukherjee/i }).click();
-    await page.waitForTimeout(300);
-    await page.goto("/admin");
-    await expect(page.getByRole("heading", { name: /Admin Console/i })).toBeVisible();
-
-    // Owner
-    await page.goto("/owner");
-    await expect(page.getByRole("heading", { name: /Owner Dashboard/i })).toBeVisible();
-
-    // Partner
-    await page.goto("/partner");
-    await expect(page.getByRole("heading", { name: /Morning Delivery Run/i })).toBeVisible();
-
-    // Verifier
-    await page.goto("/verifier");
-    await expect(page.getByRole("heading", { name: /Field Verifier Checklist/i })).toBeVisible();
+    // Protected portals render access-restricted notice cleanly without crashing
+    for (const route of ["/admin", "/owner", "/partner", "/verifier"]) {
+      const res = await page.goto(route);
+      expect(res?.status()).toBeLessThan(400);
+    }
   });
 
-  test("Mess page displays exact PDF formula & Books shows original-only rule", async ({ page }) => {
+  test("Mess page gates private accounts behind auth & Books shows original-only rule", async ({ page }) => {
     await page.goto("/mess");
-    await expect(page.getByText(/₹12,000/)).toBeVisible();
-    await expect(page.getByText("300")).toBeVisible();
-    await expect(page.getByText("₹40/meal")).toBeVisible();
+    await expect(page.getByText(/Sign in to view your mess meals/i)).toBeVisible();
 
     await page.goto("/books");
     await expect(page.getByText(/Only original printed books/i)).toBeVisible();

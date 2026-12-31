@@ -1,21 +1,34 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  getVegCatalogSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
 import { publishPriceSchema } from "@/modules/veg";
 
 export async function GET() {
+  const rules = {
+    minOrder: 150,
+    deliveryFee: 10,
+    cutoff: "21:00 IST",
+    deliveryWindow: "7:00 am – 9:00 am",
+    priceAlertThresholdPct: 15,
+    fssaiStatus: "Central licence required before production orders open"
+  };
+
+  if (isSupabaseStorageActive()) {
+    const catalog = await getVegCatalogSupabase();
+    if (catalog) {
+      return NextResponse.json({ ...catalog, rules });
+    }
+  }
+
   const db = getDB();
   return NextResponse.json({
     priceDate: db.vegPriceDate,
     items: db.vegItems,
-    rules: {
-      minOrder: 150,
-      deliveryFee: 10,
-      cutoff: "21:00 IST",
-      deliveryWindow: "7:00 am – 9:00 am",
-      priceAlertThresholdPct: 15,
-      fssaiStatus: "Central licence required before production orders open"
-    }
+    rules
   });
 }
 

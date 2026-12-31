@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, isUserBlocked } from "@/lib/auth/session";
+import {
+  createStayRequestSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
 import { createStayRequestSchema } from "@/modules/stays";
 import { generateId } from "@/lib/utils";
 
@@ -23,6 +27,19 @@ export async function POST(
   const parsed = createStayRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request payload" }, { status: 400 });
+  }
+
+  if (isSupabaseStorageActive()) {
+    const result = await createStayRequestSupabase({
+      listingIdOrLegacy: id,
+      bedIdOrLegacy: parsed.data.bedId,
+      studentId: user.id,
+      message: parsed.data.message ?? "Interested in seeing the room before paying."
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
+    }
+    return NextResponse.json({ request: result.request }, { status: 201 });
   }
 
   const bed = stay.beds.find((b) => b.id === parsed.data.bedId);

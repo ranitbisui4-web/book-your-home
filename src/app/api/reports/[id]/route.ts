@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  isSupabaseStorageActive,
+  resolveReportWithStrikeAtomicSupabase
+} from "@/lib/store/supabase";
 import { nextStrikeAction, resolveReportSchema } from "@/modules/reports";
 import { generateId } from "@/lib/utils";
 
@@ -14,13 +18,28 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
-  const db = getDB();
-  const report = db.reports.find((r) => r.id === id);
-  if (!report) return NextResponse.json({ error: "Report not found" }, { status: 404 });
-
   const body: unknown = await req.json();
   const parsed = resolveReportSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid resolution" }, { status: 400 });
+
+  if (isSupabaseStorageActive()) {
+    const result = await resolveReportWithStrikeAtomicSupabase({
+      reportIdOrLegacy: id,
+      status: parsed.data.status,
+      resolutionNote: parsed.data.resolutionNote,
+      issueStrike: parsed.data.issueStrike,
+      immediateBan: parsed.data.immediateBan ?? false,
+      adminId: user!.id
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
+    }
+    return NextResponse.json(result);
+  }
+
+  const db = getDB();
+  const report = db.reports.find((r) => r.id === id);
+  if (!report) return NextResponse.json({ error: "Report not found" }, { status: 404 });
 
   report.status = parsed.data.status;
   report.resolutionNote = parsed.data.resolutionNote;

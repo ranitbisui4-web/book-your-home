@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  confirmVegDeliveryAtomicSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
 import { confirmVegDeliverySchema, verifyDeliveryCode } from "@/modules/veg";
 import { generateId, getISTParts } from "@/lib/utils";
 
@@ -16,15 +20,28 @@ export async function POST(
   }
 
   const { id } = await context.params;
-  const db = getDB();
-  const order = db.vegOrders.find((o) => o.id === id);
-  if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-
   const body: unknown = await req.json();
   const parsed = confirmVegDeliverySchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Enter the student's 4-digit delivery code." }, { status: 400 });
   }
+
+  if (isSupabaseStorageActive()) {
+    const result = await confirmVegDeliveryAtomicSupabase({
+      orderIdOrLegacy: id,
+      deliveryCode: parsed.data.deliveryCode,
+      markPaid: parsed.data.markPaid,
+      partnerId: user!.id
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
+    }
+    return NextResponse.json(result);
+  }
+
+  const db = getDB();
+  const order = db.vegOrders.find((o) => o.id === id);
+  if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
 
   if (!verifyDeliveryCode(order.deliveryCode, parsed.data.deliveryCode)) {
     return NextResponse.json(

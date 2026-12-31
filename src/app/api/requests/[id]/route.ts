@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB, appendAuditLog } from "@/lib/store/db";
 import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  acceptStayHoldAtomicSupabase,
+  moveInStayAtomicSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
 import { HOLD_DURATION_HOURS, stayRequestActionSchema } from "@/modules/stays";
 
 // Atomic hold constraint matching PostgreSQL unique partial indexes:
@@ -13,18 +18,36 @@ export async function PATCH(
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await context.params;
+  const body: unknown = await req.json();
+  const parsed = stayRequestActionSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+  }
+
+  if (isSupabaseStorageActive() && (parsed.data.action === "accept" || parsed.data.action === "move_in")) {
+    const result =
+      parsed.data.action === "accept"
+        ? await acceptStayHoldAtomicSupabase({
+            requestIdOrLegacy: id,
+            actorId: user.id,
+            holdHours: HOLD_DURATION_HOURS
+          })
+        : await moveInStayAtomicSupabase({
+            requestIdOrLegacy: id,
+            actorId: user.id
+          });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
+    }
+    return NextResponse.json(result);
+  }
+
   const db = getDB();
   const stayReq = db.stayRequests.find((r) => r.id === id);
   if (!stayReq) return NextResponse.json({ error: "Request not found" }, { status: 404 });
 
   const stay = db.stays.find((s) => s.id === stayReq.listingId);
   if (!stay) return NextResponse.json({ error: "Listing not found" }, { status: 404 });
-
-  const body: unknown = await req.json();
-  const parsed = stayRequestActionSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
-  }
 
   const isOwner = stay.ownerId === user.id || hasRole(user, "admin");
   const isStudent = stayReq.studentId === user.id;

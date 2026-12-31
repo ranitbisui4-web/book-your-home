@@ -26,6 +26,7 @@ export default function MessPage() {
   const { t } = useI18n();
   const { user } = useAuth();
   const [data, setData] = useState<MessResponse | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const tomorrowKey = addDaysDateKey(getISTParts().dateKey, 1);
@@ -39,7 +40,17 @@ export default function MessPage() {
 
   const load = useCallback(async () => {
     const res = await fetch("/api/mess", { cache: "no-store" });
-    if (res.ok) setData((await res.json()) as MessResponse);
+    if (res.ok) {
+      setAuthNotice(null);
+      setData((await res.json()) as MessResponse);
+    } else if (res.status === 401 || res.status === 403) {
+      setData(null);
+      setAuthNotice(
+        res.status === 401
+          ? "Sign in to view your mess meals, market expenses, and dues."
+          : "Only members of this mess group can view its accounts."
+      );
+    }
   }, []);
 
   useEffect(() => {
@@ -146,6 +157,18 @@ export default function MessPage() {
         >
           {feedback.text}
         </div>
+      )}
+
+      {authNotice && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-primary/30 bg-primary-soft/30">
+          <p className="text-sm font-medium text-ink">{authNotice}</p>
+          <a
+            href="/account"
+            className="inline-flex min-h-[40px] items-center rounded-control bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover"
+          >
+            Go to Account
+          </a>
+        </Card>
       )}
 
       {/* Live Formula Summary Cards */}

@@ -1,15 +1,58 @@
 import { NextResponse } from "next/server";
 import { getDB } from "@/lib/store/db";
+import { getCurrentUser, hasRole } from "@/lib/auth/session";
+import {
+  getMessStatementSupabase,
+  isMessMemberSupabase,
+  isSupabaseStorageActive
+} from "@/lib/store/supabase";
 import { calculateMessStatement } from "@/modules/mess";
 
 export async function GET(req: Request) {
-  const db = getDB();
+  // Approved decision: require authentication and mess membership for all /api/mess* operations
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Please sign in to view mess accounts." }, { status: 401 });
+  }
+
   const url = new URL(req.url);
-  const messId = url.searchParams.get("messId") ?? db.messGroups[0]?.id ?? "mess_1";
-  const group = db.messGroups.find((g) => g.id === messId);
+  const messId = url.searchParams.get("messId") ?? "mess_1";
+  const monthKeyParam = url.searchParams.get("monthKey");
+
+  if (isSupabaseStorageActive()) {
+    const isAdmin = hasRole(user, "admin");
+    const membership = await isMessMemberSupabase(messId, user.id);
+    if (!membership.messId) {
+      return NextResponse.json({ error: "Mess group not found" }, { status: 404 });
+    }
+    if (!membership.isMember && !isAdmin) {
+      return NextResponse.json(
+        { error: "Access denied. Only members of this mess group can view its accounts." },
+        { status: 403 }
+      );
+    }
+    const result = await getMessStatementSupabase({
+      messIdOrLegacy: messId,
+      monthKey: monthKeyParam
+    });
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: result.status ?? 400 });
+    }
+    return NextResponse.json(result);
+  }
+
+  const db = getDB();
+  const group = db.messGroups.find((g) => g.id === messId) ?? db.messGroups[0];
   if (!group) return NextResponse.json({ error: "Mess group not found" }, { status: 404 });
 
-  const monthKey = url.searchParams.get("monthKey") ?? group.activeMonth;
+  if (!group.memberIds.includes(user.id) && !hasRole(user, "admin")) {
+    return NextResponse.json(
+      { error: "Access denied. Only members of this mess group can view its accounts." },
+      { status: 403 }
+    );
+  }
+
+  const monthKey = monthKeyParam ?? group.activeMonth;
   const closed = db.monthCloses.find((mc) => mc.messId === group.id && mc.monthKey === monthKey);
 
   const expenses = db.marketExpenses.filter(
@@ -44,8 +87,12 @@ export async function GET(req: Request) {
     totalSpending
   });
 
+  const visibleGroups = hasRole(user, "admin")
+    ? db.messGroups
+    : db.messGroups.filter((g) => g.memberIds.includes(user.id));
+
   return NextResponse.json({
-    groups: db.messGroups,
+    groups: visibleGroups,
     group,
     managerName: db.users.find((u) => u.id === group.managerId)?.fullName ?? "Manager",
     statement,
